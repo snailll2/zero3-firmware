@@ -4,9 +4,9 @@
 
 适用于 **NX5 / Zero3 · 1024 × 600 触屏面板**。基于 LVGL 9.6 与 Linux，将 Home Assistant、米家、可编排桌面、场景和 Web 管理整合到一块屏幕中，日常运行无需连接电脑。
 
-当前正式版 **2.0.56+20261129** · 更新说明见 [本版记录](docs/releases/2.0.56.md)。
+当前正式版 **2.0.57+20261130** · 更新说明见 [本版记录](docs/releases/2.0.57.md)。
 
-[下载正式版](https://github.com/snailll2/zero3-firmware/releases/latest) · [2.0 使用手册](USAGE.md) · [版本与升级验证](https://github.com/snailll2/zero3-firmware/blob/main/docs/releases/2.0.56.md)
+[下载正式版](https://github.com/snailll2/zero3-firmware/releases/latest) · [2.0 使用手册](USAGE.md) · [版本与升级验证](https://github.com/snailll2/zero3-firmware/blob/main/docs/releases/2.0.57.md)
 
 ## 2.0 能做什么
 
@@ -46,8 +46,8 @@
 
 | 用途 | 文件与步骤 |
 | --- | --- |
-| 首次安装 / 完整重新部署 | 下载 `zero3-2.0.56-full-deploy.zip`，在电脑解压，将**整个目录**传入设备，按下方命令安装。 |
-| Web 离线升级 | 下载 `zero3-2.0.56.signed.tar.gz`，打开「配置备份与升级」选择文件，校验后执行升级。 |
+| 首次安装 / 完整重新部署 | 下载 `zero3-2.0.57-full-deploy.zip`，在电脑解压，将**整个目录**传入设备，按下方命令安装。 |
+| Web 离线升级 | 下载 `zero3-2.0.57.signed.tar.gz`，打开「配置备份与升级」选择文件，校验后执行升级。 |
 | 在线升级 | 支持新升级引擎的设备，在 Web「配置备份与升级」中检查更新 → 下载更新 → 立即升级。 |
 
 ### Telnet 一键安装（新机 / 重新部署）
@@ -127,16 +127,16 @@ reboot
 
 ```json
 {
-  "version": "2.0.56+20261129",
+  "version": "2.0.57+20261130",
   "file": "release/nx5gui_latest.tar.gz",
-  "size": 12232261,
-  "md5": "6522df6c8fa39874866c4145b9358071",
+  "size": 12238573,
+  "md5": "ad2298ae374bc3ca0769a433e91deb01",
   "sig": "<发布时生成的 Ed25519 签名，示例占位不可用于安装>",
   "notes": [
-    "修复对讲被叫接听后立即挂断（陈旧挂断动作误发）",
-    "修复冷启动时 Baresip 早于网络启动导致 SIP 永不注册",
-    "系统设置“关于”页显示机器码与厂商“零洞”",
-    "新增可选扬声器高架 EQ（默认关闭，可热配置）"
+    "修复对讲卡固定目标保存后不生效",
+    "语音对讲设置支持本机分机/认证用户名/SIP密码/端口",
+    "修改 SIP 账号后自动重启对讲服务并重新注册",
+    "修复对讲配置保存返回 JSON 长度错误"
   ]
 }
 ```
