@@ -1,14 +1,14 @@
 {
-  "version": "2.0.57+20261130",
-  "release_date": "2026-11-30",
+  "version": "2.0.58+20261205",
+  "release_date": "2026-12-05",
   "file": "release/nx5gui_latest.tar.gz",
-  "size": 12238573,
-  "md5": "ad2298ae374bc3ca0769a433e91deb01",
-  "sig": "f95c40edf4d0144272ae1be17c6b0c3aaac5152be3e5a516c6798b505df54a3468ec71e457eedcba83aaa6238d367f04ea258e465648a8a5b6215380fe3f2007",
+  "size": 15284357,
+  "md5": "d1e27c507b1626eb3029ab09ea7a7a0c",
+  "sig": "87373d709d682c3eebe00c82862ab3a950ea98c8ce65789170abd7e1ec1cc90ea6c25923c6bc121c4789894dba29ad9fc57f54e60b9db529b9e8144bab7e1a08",
   "notes": [
-    "修复对讲卡固定目标保存后不生效",
-    "语音对讲设置支持本机分机/认证用户名/SIP密码/端口",
-    "修改 SIP 账号后自动重启对讲服务并重新注册",
-    "修复对讲配置保存返回 JSON 长度错误"
+    "文件统一到 /data/nx5 并保留配置",
+    "升级空间清理与回退保护",
+    "日志默认内存与重复告警减写",
+    "完整包与多代理一键安装适配"
   ]
 }

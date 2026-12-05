@@ -4,9 +4,9 @@
 
 适用于 **NX5 / Zero3 · 1024 × 600 触屏面板**。基于 LVGL 9.6 与 Linux，将 Home Assistant、米家、可编排桌面、场景和 Web 管理整合到一块屏幕中，日常运行无需连接电脑。
 
-当前正式版 **2.0.57+20261130** · 更新说明见 [本版记录](docs/releases/2.0.57.md)。
+当前正式版 **2.0.58+20261205** · 更新说明见 [本版记录](docs/releases/2.0.58.md)。
 
-[下载正式版](https://github.com/snailll2/zero3-firmware/releases/latest) · [2.0 使用手册](USAGE.md) · [版本与升级验证](https://github.com/snailll2/zero3-firmware/blob/main/docs/releases/2.0.57.md)
+[下载正式版](https://github.com/snailll2/zero3-firmware/releases/latest) · [2.0 使用手册](USAGE.md) · [版本与升级验证](https://github.com/snailll2/zero3-firmware/blob/main/docs/releases/2.0.58.md)
 
 ## 2.0 能做什么
 
@@ -46,8 +46,8 @@
 
 | 用途 | 文件与步骤 |
 | --- | --- |
-| 首次安装 / 完整重新部署 | 下载 `zero3-2.0.57-full-deploy.zip`，在电脑解压，将**整个目录**传入设备，按下方命令安装。 |
-| Web 离线升级 | 下载 `zero3-2.0.57.signed.tar.gz`，打开「配置备份与升级」选择文件，校验后执行升级。 |
+| 首次安装 / 完整重新部署 | 下载 `zero3-2.0.58-full-deploy.zip`，在电脑解压，将**整个目录**传入设备，按下方命令安装。 |
+| Web 离线升级 | 下载 `zero3-2.0.58.signed.tar.gz`，打开「配置备份与升级」选择文件，校验后执行升级。 |
 | 在线升级 | 支持新升级引擎的设备，在 Web「配置备份与升级」中检查更新 → 下载更新 → 立即升级。 |
 
 ### Telnet 一键安装（新机 / 重新部署）
@@ -127,16 +127,16 @@ reboot
 
 ```json
 {
-  "version": "2.0.57+20261130",
+  "version": "2.0.58+20261205",
   "file": "release/nx5gui_latest.tar.gz",
-  "size": 12238573,
-  "md5": "ad2298ae374bc3ca0769a433e91deb01",
+  "size": 15284357,
+  "md5": "d1e27c507b1626eb3029ab09ea7a7a0c",
   "sig": "<发布时生成的 Ed25519 签名，示例占位不可用于安装>",
   "notes": [
-    "修复对讲卡固定目标保存后不生效",
-    "语音对讲设置支持本机分机/认证用户名/SIP密码/端口",
-    "修改 SIP 账号后自动重启对讲服务并重新注册",
-    "修复对讲配置保存返回 JSON 长度错误"
+    "文件统一到 /data/nx5 并保留配置",
+    "升级空间清理与回退保护",
+    "日志默认内存与重复告警减写",
+    "完整包与多代理一键安装适配"
   ]
 }
 ```
@@ -156,17 +156,19 @@ reboot
 
 | 路径 | 用途 |
 | --- | --- |
-| `/data/nx5gui` | 设备主程序。 |
-| `/data/nx5vo` | 显示守护，负责启动 GUI，避免重复实例抢占显示。 |
-| `/data/bin/start_app.sh`、`data_app.sh` | 当前开机入口和配套脚本。 |
-| `/data/bin/nx5_env.sh` | 安装时生成的硬件批次环境配置。 |
-| `/data/nx5_conf/intercom/` | HA、米家、布局、显示和授权等用户配置；不要公开整个目录。 |
-| `/data/specs/rules.json` | 米家公共转换规则；型号 spec / 翻译缓存也在此目录。 |
-| `/data/theme/theme_default/` | 主题资源。 |
-| `/data/nx5nss/` | DNS / 文件名解析模块；配套运行库隔离在 `runtime/`，不要拷到系统库目录。 |
-| `/data/nx5_ota/` | 升级暂存、任务结果和启动检查信息。 |
-| `/data/deployment-backups/` | 安装前的运行文件备份。 |
-| `/data/nx5gui_live.log`、`nx5gui_crash.log` | 运行与崩溃排查线索，具体以设备实际生成文件为准。 |
+| `/data/nx5/bin/` | 主程序、显示守护、解码器、日志服务及辅助程序。 |
+| `/data/nx5/scripts/`、`boot/` | 应用启动与升级脚本；原厂 `/data/bin/start_app.sh` 保留为真实转发脚本。 |
+| `/data/nx5/config/intercom/` | HA、米家、布局、显示、授权及设备证书/私钥；不要公开整个目录。 |
+| `/data/nx5/config/baresip/` | SIP 账号与音频配置。 |
+| `/data/nx5/config/environment.sh` | 硬件批次环境变量，保留已有自定义项。 |
+| `/data/nx5/cache/miot-specs/` | 当前米家规则、型号 spec 与翻译缓存。 |
+| `/data/nx5/share/` | Web 页面、主题、公共卡片模板和许可证。 |
+| `/data/nx5/lib/` | 应用私有依赖；配套 glibc 隔离在 `runtime/`。 |
+| `/data/nx5/update/`、`backups/` | 升级负载、启动检查、结果及版本回退快照。 |
+| `/data/nx5/logs/` | 有界关键日志与历史日志；`runtime` 链接到 RAM 日志目录。 |
+| `/data/nx5/state/`、`staging/` | 部署/迁移状态与安装临时目录。 |
+
+安装器自动将历史文件迁移到 `/data/nx5`，保留账户、证书、私钥、布局、授权和现有规则。新程序健康检查通过后移除旧路径链接；回退旧版本或恢复原厂时自动补回必要链接。新旧目录冲突时停止并保留两份。原厂 Wi-Fi、身份、驱动和启动标记不移动。详见 [目录迁移说明](docs/STORAGE_LAYOUT.md)。
 
 授权按设备机器码验证，在「关于」或 Web 授权区域查看状态并提交匹配的授权凭证。HA / 米家模块未授权或过期时，相关入口或接口可能受限；安装固件不等于自动获得授权，也不要复制另一台设备的授权文件。
 

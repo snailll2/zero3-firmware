@@ -2,6 +2,11 @@
 # Restore the factory boot branch on the next reboot, retaining all user data.
 set -eu
 [ "$(id -u)" = 0 ] || { echo '请使用设备 root 账户'; exit 1; }
+# Factory/legacy programs may still use the historical resource namespace.
+if [ -f /data/nx5/scripts/nx5_paths.sh ]; then
+    . /data/nx5/scripts/nx5_paths.sh
+    if command -v nx5_enable_legacy_links >/dev/null 2>&1; then nx5_enable_legacy_links /data;fi
+fi
 for f in /data/bin/start_app.sh /data/bin/data_app.sh; do
     [ ! -f "$f" ] || mv -f "$f" "$f.zero3-disabled"
 done

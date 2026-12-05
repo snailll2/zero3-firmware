@@ -1,0 +1,33 @@
+{
+  "version": "2.0.58+20261205",
+  "status": "passed",
+  "checks": [
+    "ARM executable version and package signature",
+    "OTA host regressions",
+    "proxy bootstrap fixtures",
+    "storage migration and retirement",
+    "storage guard rollback protection",
+    "log persistence coalescing and caps",
+    "post-boot health and rollback",
+    "full installer fresh/reinstall/corruption/copy fallback/low-space/failed restoration",
+    "canonical-only standalone download and cleanup",
+    "canonical-only standalone installer success/corruption/pending and owned download cleanup"
+  ],
+  "device_install_tested": true,
+  "note": "Exact 2.0.58 ARM build installed and rebooted on panel-104; host gates and new-directory standalone installer tests passed. Live appliance/SIP calls and unconfigured Mi Home account not tested.",
+  "device": "panel-104",
+  "installed_version": "2.0.58+20261205",
+  "device_method": "complete installer with RAM-staged compressed payload; embedded payload checksum and all file hashes verified",
+  "health": "SUCCESS",
+  "storage_layout": 2,
+  "layout_preserved": true,
+  "configuration_missing": [],
+  "configuration_changed": [],
+  "rules_preserved": true,
+  "account_files_preserved": true,
+  "ha_wifi_ble_zigbee_restored": true,
+  "crash_count": 0,
+  "legacy_root_links": 0,
+  "live_appliance_control_tested": false,
+  "mijia_configured": false
+}

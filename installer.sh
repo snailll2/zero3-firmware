@@ -3,7 +3,7 @@
 set -eu
 CHECK=0
 case "${1:-}" in --check) CHECK=1;; '') ;; *) echo 'Usage: sh installer.sh [--check]'; exit 2;; esac
-DIR=${NX5_BOOTSTRAP_DIR:-/data/zero3-install}
+DIR=${NX5_BOOTSTRAP_DIR:-/data/nx5/staging/installer}
 mkdir -p "$DIR/release"
 cd "$DIR"
 cleanup_download() { rm -f install.sh.part release/nx5gui_latest.tar.gz.part release/nx5gui_latest.tar.gz; }
@@ -11,7 +11,7 @@ trap cleanup_download EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 C=''
-for p in /data/nx5_conf/intercom/curl /data/scripts/curl /tmp/curl /usr/bin/curl /bin/curl; do
+for p in /data/nx5/bin/curl /data/nx5_conf/intercom/curl /data/scripts/curl /tmp/curl /usr/bin/curl /bin/curl; do
     if [ -x "$p" ]; then C=$p; break; fi
 done
 if [ -z "$C" ]; then

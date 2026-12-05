@@ -5,8 +5,12 @@ set -eu
 umask 077
 BASE=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 ARCHIVE="$BASE/release/nx5gui_latest.tar.gz"
-EXPECTED_SHA256='57a23e8c8a61ba6eb16f95214e293ed76de114a55f06fe0bd845ab22c739435c'
+EXPECTED_SHA256='dabeee2e20b408dcf4c8b4c61eca507279de069ec8f1de9b8fff2f37cb3b1ddf'
 ROOT=/data
+DIRECT_ARCHIVE=''
+DIRECT_DIR=''
+cleanup_download() { [ -z "$DIRECT_DIR" ] || rm -rf "$DIRECT_DIR"; }
+trap cleanup_download EXIT
 CHECK=0
 TEST_ROOT=0
 while [ "$#" -gt 0 ]; do
@@ -28,10 +32,16 @@ else
         [ "$TEST_ROOT" = 0 ] || { echo '缺少完整部署负载'; exit 3; }
         case "$(uname -m)" in arm*) ;; *) echo '请使用完整离线目录'; exit 3;; esac
         C=''
-        for c in /data/nx5_conf/intercom/curl /tmp/curl /usr/bin/curl /bin/curl; do [ ! -x "$c" ] || { C=$c; break; }; done
+        for c in /data/nx5/bin/curl /data/nx5_conf/intercom/curl /tmp/curl /usr/bin/curl /bin/curl; do [ ! -x "$c" ] || { C=$c; break; }; done
         [ -n "$C" ] || { echo '首次安装请下载并传入完整离线部署包'; exit 3; }
-        mkdir -p "$ROOT/nx5_ota"
-        ARCHIVE="$ROOT/nx5_ota/full-runtime.tar.gz"
+        [ ! -e "$ROOT/nx5/update/pending" ] && [ ! -e "$ROOT/nx5_ota/pending" ] || { echo '已有升级等待启动验证'; exit 8; }
+        [ ! -L "$ROOT/nx5" ] || { echo '应用目录不能是链接'; exit 2; }
+        mkdir -p "$ROOT/nx5/staging"
+        DIRECT_DIR=$(mktemp -d "$ROOT/nx5/staging/.nx5-full-install.XXXXXX")
+        download_boot=$(cat /proc/sys/kernel/random/boot_id 2>/dev/null || :)
+        [ -z "$download_boot" ] || printf '%s %s\n' "$download_boot" "$$" > "$DIRECT_DIR/.nx5-stage-owner"
+        DIRECT_ARCHIVE="$DIRECT_DIR/payload.tar.gz"
+        ARCHIVE="$DIRECT_ARCHIVE"
         "$C" -fksSL --connect-timeout 10 --max-time 300 'https://raw.githubusercontent.com/snailll2/zero3-firmware/main/release/nx5gui_latest.tar.gz' -o "$ARCHIVE"
     fi
     [ "$EXPECTED_SHA256" != '@PAYLOAD_SHA256@' ] || { echo '请使用生成的完整部署包'; exit 3; }
@@ -43,7 +53,11 @@ tar -tzf "$ARCHIVE" | awk '
  /^\// || /(^|\/)\.\.($|\/)/ {bad=1}
  END {exit bad}' || { echo '归档路径无效'; exit 4; }
 STAGING=${TMPDIR:-/tmp}
-if [ "$TEST_ROOT" = 0 ]; then STAGING=$ROOT; fi
+if [ "$TEST_ROOT" = 0 ]; then
+    [ ! -L "$ROOT/nx5" ] || { echo '应用目录不能是链接';exit 2; }
+    STAGING="$ROOT/nx5/staging"
+    mkdir -p "$STAGING"
+fi
 STAGE_KB=$(gzip -dc "$ARCHIVE" | wc -c | awk '{print int(($1+1023)/1024)}')
 STAGE_FREE=$(df -k "$STAGING" | tail -1 | awk '{print $4}')
 [ "$STAGE_FREE" -ge "$((STAGE_KB+4096))" ] || { echo "空间不足：解压需 $STAGE_KB KB，另需 4096 KB 余量，可用 $STAGE_FREE KB"; exit 7; }
@@ -72,6 +86,8 @@ rollback() {
             mv -f "$ROOT/$rel.rollback" "$ROOT/$rel" || restored=0
         else rm -f "$ROOT/$rel" || restored=0;fi
     done < "$BACK/changed-files"
+    nx5_repair_legacy_keepers "$ROOT" || restored=0
+    nx5_enable_legacy_links "$ROOT" || restored=0
     [ "$restored" = 1 ]
 }
 cleanup() {
@@ -81,14 +97,15 @@ cleanup() {
    rollback || restored=0
    message='安装失败，已恢复旧文件'
    if [ "$restored" != 1 ]; then message='安装失败且回退未完成，保留备份及暂存';: > "$WORK/.nx5-stage-recovery-needed";echo "$message";fi
-   if [ -n "${NX5_OTA_JOB:-}" ]; then printf '{"job_id":"%s","version":"%s","phase":"failed","status":"FAILED","progress":0,"error":"%s"}\n' "$NX5_OTA_JOB" "$NX5_OTA_VERSION" "$message" > "$ROOT/nx5_ota/result.json.new"; mv -f "$ROOT/nx5_ota/result.json.new" "$ROOT/nx5_ota/result.json";fi
+   if [ -n "${NX5_OTA_JOB:-}" ]; then printf '{"job_id":"%s","version":"%s","phase":"failed","status":"FAILED","progress":0,"error":"%s"}\n' "$NX5_OTA_JOB" "$NX5_OTA_VERSION" "$message" > "$ROOT/nx5/update/result.json.new"; mv -f "$ROOT/nx5/update/result.json.new" "$ROOT/nx5/update/result.json";fi
  fi
  if [ "$rc" != 0 ] && [ "$restored" = 1 ] && [ "$APPLYING" = 1 ]; then
-   [ "$PENDING_WRITTEN" != 1 ] || rm -f "$ROOT/nx5_ota/pending"
+   [ "$PENDING_WRITTEN" != 1 ] || rm -f "$ROOT/nx5/update/pending"
    # This transaction was completely restored; its own duplicate snapshot is redundant.
    [ -z "$BACK" ] || rm -rf "$BACK"
  fi
- [ "$restored" != 1 ] || rm -rf "$WORK"
+ if [ "$restored" = 1 ]; then rm -rf "$WORK"; cleanup_download;
+ elif [ -n "$DIRECT_DIR" ]; then : > "$DIRECT_DIR/.nx5-stage-recovery-needed";fi
  exit "$rc"
 }
 trap cleanup EXIT
@@ -110,16 +127,26 @@ if [ "$TEST_ROOT" = 0 ]; then
 fi
 mkdir -p "$ROOT"
 ROOT=$(CDPATH= cd -- "$ROOT" && pwd)
-[ ! -f "$ROOT/nx5_ota/pending" ] || { echo '已有升级等待启动验证，请先重启完成检查'; exit 8; }
+[ "$ROOT" != / ] || exit 2
+[ "$TEST_ROOT" = 0 ] || [ "$ROOT" != /data ] || { echo '--root 不能解析到实际设备目录';exit 2; }
+[ ! -f "$ROOT/nx5/update/pending" ] && [ ! -f "$ROOT/nx5_ota/pending" ] || { echo '已有升级等待启动验证，请先重启完成检查'; exit 8; }
+# A same-filesystem move preserves all mutable state and its permissions. It is
+# safe for running processes (old open inodes remain live). No user defaults yet.
+[ -s "$WORK/bin/nx5_paths.sh" ] && [ -s "$WORK/bin/nx5_migrate.sh" ] || { echo '缺少存储迁移工具';exit 5; }
+NX5_DATA_ROOT="$ROOT" sh "$WORK/bin/nx5_migrate.sh"
+. "$WORK/bin/nx5_paths.sh"
+
 # Probe on the same filesystem; reserve full copy + largest restore if hardlinks are unavailable.
 LINK_MODE=copy
-: > "$ROOT/.nx5-link-probe.$$"
-if ln "$ROOT/.nx5-link-probe.$$" "$WORK/.link-probe" 2>/dev/null; then LINK_MODE=link;fi
-rm -f "$ROOT/.nx5-link-probe.$$" "$WORK/.link-probe"
+mkdir -p "$ROOT/nx5/staging"
+: > "$ROOT/nx5/staging/.link-probe.$$"
+if ln "$ROOT/nx5/staging/.link-probe.$$" "$WORK/.link-probe" 2>/dev/null; then LINK_MODE=link;fi
+rm -f "$ROOT/nx5/staging/.link-probe.$$" "$WORK/.link-probe"
 RESERVE=4096
 if [ "$LINK_MODE" = copy ]; then
  OLD_KB=0;MAX_KB=0
  for rel in $(cat "$WORK/DEPLOY-FILES") bin/start_app.sh bin/data_app.sh bin/nx5_env.sh nx5nss/libc.so.6 nx5nss/libresolv.so.2 nx5nss/ld-linux.so.3; do
+  rel=$(nx5_map_rel "$rel")
   [ -f "$ROOT/$rel" ] || continue
   n=$(du -k "$ROOT/$rel" | awk '{print $1}');OLD_KB=$((OLD_KB+n));[ "$n" -le "$MAX_KB" ] || MAX_KB=$n
  done
@@ -127,15 +154,15 @@ if [ "$LINK_MODE" = copy ]; then
 fi
 AVAILABLE=$(df -k "$ROOT" | tail -1 | awk '{print $4}')
 [ "$AVAILABLE" -ge "$RESERVE" ] || { echo "空间不足：备份及回退需 $RESERVE KB，可用 $AVAILABLE KB (模式 $LINK_MODE)"; exit 7; }
-BACK="$ROOT/deployment-backups/$(date +%Y%m%d-%H%M%S)-$$"
+BACK="$ROOT/nx5/backups/$(date +%Y%m%d-%H%M%S)-$$"
 mkdir -p "$BACK/files"; : > "$BACK/changed-files"
 : > "$BACK/managed-v1"
 sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' "$WORK/DEPLOY-METADATA.json" > "$BACK/target-version"
-if [ -f "$ROOT/DEPLOY-METADATA.json" ]; then sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' "$ROOT/DEPLOY-METADATA.json" > "$BACK/source-version"; else printf 'unknown\n' > "$BACK/source-version"; fi
+if [ -f "$ROOT/nx5/state/deploy-metadata.json" ]; then sed -n 's/.*"version": *"\([^"]*\)".*/\1/p' "$ROOT/nx5/state/deploy-metadata.json" > "$BACK/source-version"; else printf 'unknown\n' > "$BACK/source-version"; fi
 echo '[2/5] 备份旧程序和启动入口...'
 APPLYING=1
 install_file() {
-    src=$1; rel=$2
+    src=$1; rel=$(nx5_map_rel "$2")
     if [ -f "$ROOT/$rel" ] && cmp -s "$src" "$ROOT/$rel"; then return 0;fi
     mkdir -p "$ROOT/$(dirname "$rel")"
     if [ -f "$ROOT/$rel" ]; then
@@ -150,16 +177,25 @@ install_file() {
 }
 echo '[3/5] 安装依赖、规则、主题和页面...'
 # All destinations come from the build-time allowlist, never from a household snapshot.
+# Active rules are user/runtime data. Preserve them; package rules remain a fallback.
 while IFS= read -r rel; do
     case "$rel" in nx5gui|defaults/*) continue;; esac
+    if [ "$rel" = specs/rules.json ] && [ -s "$ROOT/nx5/cache/miot-specs/rules.json" ]; then
+        install_file "$WORK/$rel" nx5/share/defaults/rules.json
+        continue
+    fi
+    # A locally selected ringtone is device configuration, not a release default.
+    if [ "$rel" = nx5_conf/baresip/ring.wav ] && [ -s "$ROOT/nx5/config/baresip/ring.wav" ]; then
+        continue
+    fi
     install_file "$WORK/$rel" "$rel"
 done < "$WORK/DEPLOY-FILES"
 # Earlier full bundles put these libc files on the stock command search path.
 # Retain a backup, then remove only those managed runtime names from that path.
 for f in libc.so.6 libresolv.so.2 ld-linux.so.3; do
-    rel="nx5nss/$f"
+    rel=$(nx5_map_rel "nx5nss/$f")
     if [ -f "$ROOT/$rel" ]; then
-        mkdir -p "$BACK/files/nx5nss"
+        mkdir -p "$BACK/files/$(dirname "$rel")"
         if [ "$LINK_MODE" = link ]; then ln "$ROOT/$rel" "$BACK/files/$rel"; else cp -p "$ROOT/$rel" "$BACK/files/$rel"; fi
         printf '%s\n' "$rel" >> "$BACK/changed-files"
         rm -f "$ROOT/$rel"
@@ -167,22 +203,26 @@ for f in libc.so.6 libresolv.so.2 ld-linux.so.3; do
 done
 # Fresh-install defaults only; never overwrite existing user configuration.
 for f in home_layout.json app.json; do
-    [ -e "$ROOT/nx5_conf/intercom/$f" ] || install_file "$WORK/defaults/$f" "nx5_conf/intercom/$f"
+    [ -e "$ROOT/nx5/config/intercom/$f" ] || install_file "$WORK/defaults/$f" "nx5_conf/intercom/$f"
 done
 echo '[4/5] 配置开机入口...'
-install_file "$ROOT/start_app.sh" bin/start_app.sh
-install_file "$ROOT/data_app.sh" bin/data_app.sh
+printf '#!/bin/sh\nexec sh /data/nx5/scripts/start_app.sh "$@"\n' > "$WORK/boot-start.sh"
+printf '#!/bin/sh\n# Presence marker for the vendor boot branch.\n' > "$WORK/boot-data.sh"
+chmod 755 "$WORK/boot-start.sh" "$WORK/boot-data.sh"
+install_file "$WORK/boot-start.sh" bin/start_app.sh
+install_file "$WORK/boot-data.sh" bin/data_app.sh
 ENV_NEW="$WORK/nx5_env.sh"
-if [ -f "$ROOT/bin/nx5_env.sh" ]; then cp -p "$ROOT/bin/nx5_env.sh" "$ENV_NEW"; else
+if [ -f "$ROOT/nx5/config/environment.sh" ]; then cp -p "$ROOT/nx5/config/environment.sh" "$ENV_NEW"; else
     printf '#!/bin/sh\n# Hardware-specific settings generated on the target device.\n' > "$ENV_NEW"
     IO_MD5=$(md5sum /system/ko/ioctrl.ko 2>/dev/null | cut -d' ' -f1 || :)
     case "$IO_MD5" in 432548a3*) printf 'export NX5_GPIO83FEED=1\nexport NX5_NOWDT=1\nexport NX5_BL_LINKDORA=1\n' >> "$ENV_NEW";; esac
 fi
-for setting in 'NX5_DIRECT_BOOT=1' 'NX5_FREE_CARD_DEFAULT_DIR=/data/share/nx5/free_cards/domains'; do
+for setting in 'NX5_DIRECT_BOOT=1' 'NX5_FREE_CARD_DEFAULT_DIR=/data/nx5/share/free_cards/domains'; do
     key=${setting%%=*}
     grep -q "^[[:space:]]*export $key=" "$ENV_NEW" || printf 'export %s\n' "$setting" >> "$ENV_NEW"
 done
 chmod 755 "$ENV_NEW"; install_file "$ENV_NEW" bin/nx5_env.sh
+nx5_normalize_managed_paths "$ROOT"
 # New payload is committed last; an active GUI keeps its old inode until reboot.
 install_file "$WORK/nx5gui" nx5gui
 # Activate the stock production branch on the next boot. No live VO/GUI restart here.
@@ -200,12 +240,12 @@ if [ "$TEST_ROOT" = 0 ] || [ -n "${NX5_OTA_JOB:-}" ]; then
     [ -z "${NX5_OTA_JOB:-}" ] || AUTO_REBOOT=1
     NX5_OTA_JOB=${NX5_OTA_JOB:-manual-$(date +%Y%m%d%H%M%S)-$$}
     NX5_OTA_VERSION=${NX5_OTA_VERSION:-$(cat "$BACK/target-version")}
-    mkdir -p "$ROOT/nx5_ota"
-    printf "JOB='%s'\nVERSION='%s'\nBACKUP='%s'\n" "$NX5_OTA_JOB" "$NX5_OTA_VERSION" "$BACK" > "$ROOT/nx5_ota/pending.new"
-    mv -f "$ROOT/nx5_ota/pending.new" "$ROOT/nx5_ota/pending"
+    mkdir -p "$ROOT/nx5/update"
+    printf "JOB='%s'\nVERSION='%s'\nBACKUP='%s'\n" "$NX5_OTA_JOB" "$NX5_OTA_VERSION" "$BACK" > "$ROOT/nx5/update/pending.new"
+    mv -f "$ROOT/nx5/update/pending.new" "$ROOT/nx5/update/pending"
     PENDING_WRITTEN=1
-    printf '{"job_id":"%s","version":"%s","phase":"rebooting","status":"RUNNING","progress":90,"error":""}\n' "$NX5_OTA_JOB" "$NX5_OTA_VERSION" > "$ROOT/nx5_ota/result.json.new"
-    mv -f "$ROOT/nx5_ota/result.json.new" "$ROOT/nx5_ota/result.json"
+    printf '{"job_id":"%s","version":"%s","phase":"rebooting","status":"RUNNING","progress":90,"error":""}\n' "$NX5_OTA_JOB" "$NX5_OTA_VERSION" > "$ROOT/nx5/update/result.json.new"
+    mv -f "$ROOT/nx5/update/result.json.new" "$ROOT/nx5/update/result.json"
     sync
     APPLYING=0
     if [ "$TEST_ROOT" = 0 ] && [ "$AUTO_REBOOT" = 1 ]; then sleep 2; reboot; fi
