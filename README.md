@@ -4,9 +4,9 @@
 
 适用于 **NX5 / Zero3 · 1024 × 600 触屏面板**。基于 LVGL 9.6 与 Linux，将 Home Assistant、米家、可编排桌面、场景和 Web 管理整合到一块屏幕中，日常运行无需连接电脑。
 
-当前正式版 **2.0.58+20261205** · 更新说明见 [本版记录](docs/releases/2.0.58.md)。
+当前正式版 **2.0.59+20261206** · 更新说明见 [本版记录](docs/releases/2.0.59.md)。
 
-[下载正式版](https://github.com/snailll2/zero3-firmware/releases/latest) · [2.0 使用手册](USAGE.md) · [版本与升级验证](https://github.com/snailll2/zero3-firmware/blob/main/docs/releases/2.0.58.md)
+[下载正式版](https://github.com/snailll2/zero3-firmware/releases/latest) · [2.0 使用手册](USAGE.md) · [版本与升级验证](https://github.com/snailll2/zero3-firmware/blob/main/docs/releases/2.0.59.md)
 
 ## 2.0 能做什么
 
@@ -46,8 +46,8 @@
 
 | 用途 | 文件与步骤 |
 | --- | --- |
-| 首次安装 / 完整重新部署 | 下载 `zero3-2.0.58-full-deploy.zip`，在电脑解压，将**整个目录**传入设备，按下方命令安装。 |
-| Web 离线升级 | 下载 `zero3-2.0.58.signed.tar.gz`，打开「配置备份与升级」选择文件，校验后执行升级。 |
+| 首次安装 / 完整重新部署 | 下载 `zero3-2.0.59-full-deploy.zip`，在电脑解压，将**整个目录**传入设备，按下方命令安装。 |
+| Web 离线升级 | 下载 `zero3-2.0.59.signed.tar.gz`，打开「配置备份与升级」选择文件，校验后执行升级。 |
 | 在线升级 | 支持新升级引擎的设备，在 Web「配置备份与升级」中检查更新 → 下载更新 → 立即升级。 |
 
 ### Telnet 一键安装（新机 / 重新部署）
@@ -127,16 +127,16 @@ reboot
 
 ```json
 {
-  "version": "2.0.58+20261205",
+  "version": "2.0.59+20261206",
   "file": "release/nx5gui_latest.tar.gz",
-  "size": 15284357,
-  "md5": "d1e27c507b1626eb3029ab09ea7a7a0c",
+  "size": 15285945,
+  "md5": "8b0558f89f68f35a308ed9461a3029e5",
   "sig": "<发布时生成的 Ed25519 签名，示例占位不可用于安装>",
   "notes": [
-    "文件统一到 /data/nx5 并保留配置",
-    "升级空间清理与回退保护",
-    "日志默认内存与重复告警减写",
-    "完整包与多代理一键安装适配"
+    "跨屏同名卡片的控制提示按实际操作的设备显示",
+    "升级空间按解压与备份真实需求预检，自动清理升级残留",
+    "安装失败原因写入任务结果，界面不再停留「正在安装」",
+    "卡片图标盒底色与圆角和实体卡统一"
   ]
 }
 ```

@@ -5,68 +5,22 @@ set -eu
 umask 077
 BASE=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 ARCHIVE="$BASE/release/nx5gui_latest.tar.gz"
-EXPECTED_SHA256='dabeee2e20b408dcf4c8b4c61eca507279de069ec8f1de9b8fff2f37cb3b1ddf'
+EXPECTED_SHA256='d5c242ed7ac01579a1ab1ce33c8a4dd518e864cf99d3784f167112ad411089d5'
 ROOT=/data
 DIRECT_ARCHIVE=''
 DIRECT_DIR=''
-cleanup_download() { [ -z "$DIRECT_DIR" ] || rm -rf "$DIRECT_DIR"; }
-trap cleanup_download EXIT
-CHECK=0
-TEST_ROOT=0
-while [ "$#" -gt 0 ]; do
-    case "$1" in
-        --check) CHECK=1; shift ;;
-        --root) [ "$#" -ge 2 ] || exit 2; ROOT=$2; TEST_ROOT=1; shift 2 ;;
-        *) echo "用法: sh install.sh [--check] [--root 测试目录]"; exit 2 ;;
-    esac
-done
-case "$ROOT" in /*) ;; *) echo '安装目录必须是绝对路径'; exit 2;; esac
-[ "$ROOT" != / ] || { echo '安装目录不能是 /'; exit 2; }
-[ "$TEST_ROOT" = 0 ] || [ "$ROOT" != /data ] || { echo '--root 仅供隔离目录验证'; exit 2; }
-if [ -n "${NX5_OTA_ARCHIVE:-}" ]; then
-    ARCHIVE=$NX5_OTA_ARCHIVE
-    [ -n "${NX5_OTA_MD5:-}" ] || exit 3
-    echo "$NX5_OTA_MD5  $ARCHIVE" | md5sum -c - || exit 4
-else
-    if [ ! -f "$ARCHIVE" ]; then
-        [ "$TEST_ROOT" = 0 ] || { echo '缺少完整部署负载'; exit 3; }
-        case "$(uname -m)" in arm*) ;; *) echo '请使用完整离线目录'; exit 3;; esac
-        C=''
-        for c in /data/nx5/bin/curl /data/nx5_conf/intercom/curl /tmp/curl /usr/bin/curl /bin/curl; do [ ! -x "$c" ] || { C=$c; break; }; done
-        [ -n "$C" ] || { echo '首次安装请下载并传入完整离线部署包'; exit 3; }
-        [ ! -e "$ROOT/nx5/update/pending" ] && [ ! -e "$ROOT/nx5_ota/pending" ] || { echo '已有升级等待启动验证'; exit 8; }
-        [ ! -L "$ROOT/nx5" ] || { echo '应用目录不能是链接'; exit 2; }
-        mkdir -p "$ROOT/nx5/staging"
-        DIRECT_DIR=$(mktemp -d "$ROOT/nx5/staging/.nx5-full-install.XXXXXX")
-        download_boot=$(cat /proc/sys/kernel/random/boot_id 2>/dev/null || :)
-        [ -z "$download_boot" ] || printf '%s %s\n' "$download_boot" "$$" > "$DIRECT_DIR/.nx5-stage-owner"
-        DIRECT_ARCHIVE="$DIRECT_DIR/payload.tar.gz"
-        ARCHIVE="$DIRECT_ARCHIVE"
-        "$C" -fksSL --connect-timeout 10 --max-time 300 'https://raw.githubusercontent.com/snailll2/zero3-firmware/main/release/nx5gui_latest.tar.gz' -o "$ARCHIVE"
-    fi
-    [ "$EXPECTED_SHA256" != '@PAYLOAD_SHA256@' ] || { echo '请使用生成的完整部署包'; exit 3; }
-    echo '[1/5] 校验完整包...'
-    echo "$EXPECTED_SHA256  $ARCHIVE" | sha256sum -c - || exit 4
-fi
-# Reject unexpected paths/types before unpacking. The official package contains regular files only.
-tar -tzf "$ARCHIVE" | awk '
- /^\// || /(^|\/)\.\.($|\/)/ {bad=1}
- END {exit bad}' || { echo '归档路径无效'; exit 4; }
-STAGING=${TMPDIR:-/tmp}
-if [ "$TEST_ROOT" = 0 ]; then
-    [ ! -L "$ROOT/nx5" ] || { echo '应用目录不能是链接';exit 2; }
-    STAGING="$ROOT/nx5/staging"
-    mkdir -p "$STAGING"
-fi
-STAGE_KB=$(gzip -dc "$ARCHIVE" | wc -c | awk '{print int(($1+1023)/1024)}')
-STAGE_FREE=$(df -k "$STAGING" | tail -1 | awk '{print $4}')
-[ "$STAGE_FREE" -ge "$((STAGE_KB+4096))" ] || { echo "空间不足：解压需 $STAGE_KB KB，另需 4096 KB 余量，可用 $STAGE_FREE KB"; exit 7; }
-WORK=$(mktemp -d "$STAGING/.nx5-full-install.XXXXXX")
-BOOT_ID=$(cat /proc/sys/kernel/random/boot_id 2>/dev/null || :)
-[ -z "$BOOT_ID" ] || printf '%s %s\n' "$BOOT_ID" "$$" > "$WORK/.nx5-stage-owner"
-APPLYING=0
+WORK=''
 BACK=''
+APPLYING=0
 PENDING_WRITTEN=0
+LINK_MODE=copy
+restored=1
+REASON=''
+# fail <exit-code> <reason>:记录原因供 EXIT trap 写进 update/result.json,
+# 让 GUI 看门狗/Web 状态拿到真实失败原因(2026-12-06 161:空间不足 exit 7
+# 发生在旧 trap 之前,result.json 残留旧 job,UI 只能无限显示 installing)。
+fail() { REASON=$2; echo "$2"; exit "$1"; }
+cleanup_download() { [ -z "$DIRECT_DIR" ] || rm -rf "$DIRECT_DIR"; }
 rollback() {
     [ "$APPLYING" = 1 ] || return 0
     echo '安装失败，恢复本次替换的文件...'
@@ -96,43 +50,101 @@ cleanup() {
  if [ "$rc" != 0 ]; then
    rollback || restored=0
    message='安装失败，已恢复旧文件'
-   if [ "$restored" != 1 ]; then message='安装失败且回退未完成，保留备份及暂存';: > "$WORK/.nx5-stage-recovery-needed";echo "$message";fi
-   if [ -n "${NX5_OTA_JOB:-}" ]; then printf '{"job_id":"%s","version":"%s","phase":"failed","status":"FAILED","progress":0,"error":"%s"}\n' "$NX5_OTA_JOB" "$NX5_OTA_VERSION" "$message" > "$ROOT/nx5/update/result.json.new"; mv -f "$ROOT/nx5/update/result.json.new" "$ROOT/nx5/update/result.json";fi
+   [ -z "$REASON" ] || message="$REASON"
+   if [ "$restored" != 1 ]; then message='安装失败且回退未完成，保留备份及暂存';[ -z "$WORK" ] || : > "$WORK/.nx5-stage-recovery-needed";echo "$message";fi
+   if [ -n "${NX5_OTA_JOB:-}" ]; then
+     mkdir -p "$ROOT/nx5/update" 2>/dev/null || :
+     printf '{"job_id":"%s","version":"%s","phase":"failed","status":"FAILED","progress":0,"error":"%s"}\n' "$NX5_OTA_JOB" "${NX5_OTA_VERSION:-}" "$message" > "$ROOT/nx5/update/result.json.new" 2>/dev/null && mv -f "$ROOT/nx5/update/result.json.new" "$ROOT/nx5/update/result.json" || :
+   fi
  fi
  if [ "$rc" != 0 ] && [ "$restored" = 1 ] && [ "$APPLYING" = 1 ]; then
    [ "$PENDING_WRITTEN" != 1 ] || rm -f "$ROOT/nx5/update/pending"
    # This transaction was completely restored; its own duplicate snapshot is redundant.
    [ -z "$BACK" ] || rm -rf "$BACK"
  fi
- if [ "$restored" = 1 ]; then rm -rf "$WORK"; cleanup_download;
+ if [ "$restored" = 1 ]; then [ -z "$WORK" ] || rm -rf "$WORK"; cleanup_download;
  elif [ -n "$DIRECT_DIR" ]; then : > "$DIRECT_DIR/.nx5-stage-recovery-needed";fi
  exit "$rc"
 }
 trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
+CHECK=0
+TEST_ROOT=0
+while [ "$#" -gt 0 ]; do
+    case "$1" in
+        --check) CHECK=1; shift ;;
+        --root) [ "$#" -ge 2 ] || exit 2; ROOT=$2; TEST_ROOT=1; shift 2 ;;
+        *) fail 2 '用法: sh install.sh [--check] [--root 测试目录]' ;;
+    esac
+done
+case "$ROOT" in /*) ;; *) fail 2 '安装目录必须是绝对路径';; esac
+[ "$ROOT" != / ] || fail 2 '安装目录不能是 /'
+[ "$TEST_ROOT" = 0 ] || [ "$ROOT" != /data ] || fail 2 '--root 仅供隔离目录验证'
+if [ -n "${NX5_OTA_ARCHIVE:-}" ]; then
+    ARCHIVE=$NX5_OTA_ARCHIVE
+    [ -n "${NX5_OTA_MD5:-}" ] || fail 3 '升级包缺少 md5 校验值'
+    echo "$NX5_OTA_MD5  $ARCHIVE" | md5sum -c - || fail 4 '升级包 md5 校验失败'
+else
+    if [ ! -f "$ARCHIVE" ]; then
+        [ "$TEST_ROOT" = 0 ] || fail 3 '缺少完整部署负载'
+        case "$(uname -m)" in arm*) ;; *) fail 3 '此包仅支持 ARM NX5 / Zero3 设备';; esac
+        C=''
+        for c in /data/nx5/bin/curl /data/nx5_conf/intercom/curl /tmp/curl /usr/bin/curl /bin/curl; do [ ! -x "$c" ] || { C=$c; break; }; done
+        [ -n "$C" ] || fail 3 '首次安装请下载并传入完整离线部署包'
+        [ ! -e "$ROOT/nx5/update/pending" ] && [ ! -e "$ROOT/nx5_ota/pending" ] || fail 8 '已有升级等待启动验证'
+        [ ! -L "$ROOT/nx5" ] || fail 2 '应用目录不能是链接'
+        mkdir -p "$ROOT/nx5/staging"
+        DIRECT_DIR=$(mktemp -d "$ROOT/nx5/staging/.nx5-full-install.XXXXXX")
+        download_boot=$(cat /proc/sys/kernel/random/boot_id 2>/dev/null || :)
+        [ -z "$download_boot" ] || printf '%s %s\n' "$download_boot" "$$" > "$DIRECT_DIR/.nx5-stage-owner"
+        DIRECT_ARCHIVE="$DIRECT_DIR/payload.tar.gz"
+        ARCHIVE="$DIRECT_ARCHIVE"
+        "$C" -fksSL --connect-timeout 10 --max-time 300 'https://raw.githubusercontent.com/snailll2/zero3-firmware/main/release/nx5gui_latest.tar.gz' -o "$ARCHIVE"
+    fi
+    [ "$EXPECTED_SHA256" != '@PAYLOAD_SHA256@' ] || fail 3 '请使用生成的完整部署包'
+    echo '[1/5] 校验完整包...'
+    echo "$EXPECTED_SHA256  $ARCHIVE" | sha256sum -c - || fail 4 '完整包 sha256 校验失败'
+fi
+# Reject unexpected paths/types before unpacking. The official package contains regular files only.
+tar -tzf "$ARCHIVE" | awk '
+ /^\// || /(^|\/)\.\.($|\/)/ {bad=1}
+ END {exit bad}' || fail 4 '归档路径无效'
+STAGING=${TMPDIR:-/tmp}
+if [ "$TEST_ROOT" = 0 ]; then
+    [ ! -L "$ROOT/nx5" ] || fail 2 '应用目录不能是链接'
+    STAGING="$ROOT/nx5/staging"
+    mkdir -p "$STAGING"
+fi
+STAGE_KB=$(gzip -dc "$ARCHIVE" | wc -c | awk '{print int(($1+1023)/1024)}')
+STAGE_FREE=$(df -k "$STAGING" | tail -1 | awk '{print $4}')
+[ "$STAGE_FREE" -ge "$((STAGE_KB+4096))" ] || fail 7 "空间不足：解压需 $STAGE_KB KB，另需 4096 KB 余量，可用 $STAGE_FREE KB"
+WORK=$(mktemp -d "$STAGING/.nx5-full-install.XXXXXX")
+BOOT_ID=$(cat /proc/sys/kernel/random/boot_id 2>/dev/null || :)
+[ -z "$BOOT_ID" ] || printf '%s %s\n' "$BOOT_ID" "$$" > "$WORK/.nx5-stage-owner"
+PENDING_WRITTEN=0
 (umask 022; tar -xzf "$ARCHIVE" -C "$WORK")
 (cd "$WORK" && sha256sum -c DEPLOY-SHA256SUMS >/dev/null)
 for f in nx5gui nx5vo nx5_vdec_helper start_app.sh data_app.sh uninstall.sh bin/nx5blpub \
  nx5_conf/intercom/mijia_ca.cert nx5_conf/intercom/mijia_cloud_ca.crt \
  nx5_conf/intercom/curl nx5nss/libnss_dns.so.2 nx5nss/libnss_files.so.2 nx5nss/runtime/libc.so.6 \
  nx5nss/runtime/libresolv.so.2 nx5nss/runtime/ld-linux.so.3 specs/rules.json nx5_conf/intercom/web/index.html; do
-    [ -s "$WORK/$f" ] || { echo "完整包缺少 $f"; exit 5; }
+    [ -s "$WORK/$f" ] || fail 5 "完整包缺少 $f"
 done
 if [ "$CHECK" = 1 ]; then echo '完整包校验通过，未安装或启动任何程序。'; exit 0; fi
 if [ "$TEST_ROOT" = 0 ]; then
-    [ "$(id -u)" = 0 ] || { echo '请使用设备 root 账户安装'; exit 6; }
-    case "$(uname -m)" in arm*) ;; *) echo '此包仅支持 ARM NX5 / Zero3 设备'; exit 6;; esac
-    [ -c /dev/fb0 ] && [ -f /system/ko/ioctrl.ko ] || { echo '缺少 NX5 原厂显示驱动环境'; exit 6; }
+    [ "$(id -u)" = 0 ] || fail 6 '请使用设备 root 账户安装'
+    case "$(uname -m)" in arm*) ;; *) fail 6 '此包仅支持 ARM NX5 / Zero3 设备';; esac
+    [ -c /dev/fb0 ] && [ -f /system/ko/ioctrl.ko ] || fail 6 '缺少 NX5 原厂显示驱动环境'
 fi
 mkdir -p "$ROOT"
 ROOT=$(CDPATH= cd -- "$ROOT" && pwd)
-[ "$ROOT" != / ] || exit 2
-[ "$TEST_ROOT" = 0 ] || [ "$ROOT" != /data ] || { echo '--root 不能解析到实际设备目录';exit 2; }
-[ ! -f "$ROOT/nx5/update/pending" ] && [ ! -f "$ROOT/nx5_ota/pending" ] || { echo '已有升级等待启动验证，请先重启完成检查'; exit 8; }
+[ "$ROOT" != / ] || fail 2 '安装目录不能是 /'
+[ "$TEST_ROOT" = 0 ] || [ "$ROOT" != /data ] || fail 2 '--root 不能解析到实际设备目录'
+[ ! -f "$ROOT/nx5/update/pending" ] && [ ! -f "$ROOT/nx5_ota/pending" ] || fail 8 '已有升级等待启动验证，请先重启完成检查'
 # A same-filesystem move preserves all mutable state and its permissions. It is
 # safe for running processes (old open inodes remain live). No user defaults yet.
-[ -s "$WORK/bin/nx5_paths.sh" ] && [ -s "$WORK/bin/nx5_migrate.sh" ] || { echo '缺少存储迁移工具';exit 5; }
+[ -s "$WORK/bin/nx5_paths.sh" ] && [ -s "$WORK/bin/nx5_migrate.sh" ] || fail 5 '缺少存储迁移工具'
 NX5_DATA_ROOT="$ROOT" sh "$WORK/bin/nx5_migrate.sh"
 . "$WORK/bin/nx5_paths.sh"
 
@@ -153,7 +165,7 @@ if [ "$LINK_MODE" = copy ]; then
  RESERVE=$((RESERVE+OLD_KB+MAX_KB))
 fi
 AVAILABLE=$(df -k "$ROOT" | tail -1 | awk '{print $4}')
-[ "$AVAILABLE" -ge "$RESERVE" ] || { echo "空间不足：备份及回退需 $RESERVE KB，可用 $AVAILABLE KB (模式 $LINK_MODE)"; exit 7; }
+[ "$AVAILABLE" -ge "$RESERVE" ] || fail 7 "空间不足：备份及回退需 $RESERVE KB，可用 $AVAILABLE KB (模式 $LINK_MODE)"
 BACK="$ROOT/nx5/backups/$(date +%Y%m%d-%H%M%S)-$$"
 mkdir -p "$BACK/files"; : > "$BACK/changed-files"
 : > "$BACK/managed-v1"
