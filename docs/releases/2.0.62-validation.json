@@ -1,0 +1,17 @@
+{
+  "version": "2.0.62+20261210",
+  "status": "passed",
+  "checks": [
+    "ARM executable version and package signature",
+    "OTA host regressions",
+    "proxy bootstrap fixtures",
+    "storage migration and retirement",
+    "storage guard rollback protection",
+    "log persistence coalescing and caps",
+    "post-boot health and rollback",
+    "full installer fresh/reinstall/corruption/copy fallback/low-space/failed restoration",
+    "canonical-only standalone download and cleanup"
+  ],
+  "device_install_tested": false,
+  "note": "Isolated tests passed; no device flashing/reboot in this release pipeline."
+}
