@@ -5,7 +5,7 @@ set -eu
 umask 077
 BASE=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 ARCHIVE="$BASE/release/nx5gui_latest.tar.gz"
-EXPECTED_SHA256='f72d41faefc0fe5f8dad72d7aedc6bc300fc17f6b5738ad399f4e3bce9ef40f5'
+EXPECTED_SHA256='bf8c449f4d343de54eb37102027ff2b85731696675e9928855a165940a8dfb45'
 ROOT=/data
 DIRECT_ARCHIVE=''
 DIRECT_DIR=''
@@ -117,7 +117,15 @@ if [ "$TEST_ROOT" = 0 ]; then
     mkdir -p "$STAGING"
 fi
 STAGE_KB=$(gzip -dc "$ARCHIVE" | wc -c | awk '{print int(($1+1023)/1024)}')
+# 空间不足时先清空全部升级回退备份再复测一次(2026-12-06 用户定案;
+# 当前安装会自建全新备份,失败回退不受影响)
 STAGE_FREE=$(df -k "$STAGING" | tail -1 | awk '{print $4}')
+if [ "$STAGE_FREE" -lt "$((STAGE_KB+4096))" ] && [ "$TEST_ROOT" = 0 ]; then
+    rm -rf "$ROOT/nx5/backups" "$ROOT/deployment-backups" 2>/dev/null || :
+    mkdir -p "$ROOT/nx5/backups"
+    echo '空间不足，已清理全部升级回退备份后重试'
+    STAGE_FREE=$(df -k "$STAGING" | tail -1 | awk '{print $4}')
+fi
 [ "$STAGE_FREE" -ge "$((STAGE_KB+4096))" ] || fail 7 "空间不足：解压需 $STAGE_KB KB，另需 4096 KB 余量，可用 $STAGE_FREE KB"
 WORK=$(mktemp -d "$STAGING/.nx5-full-install.XXXXXX")
 BOOT_ID=$(cat /proc/sys/kernel/random/boot_id 2>/dev/null || :)
@@ -165,6 +173,13 @@ if [ "$LINK_MODE" = copy ]; then
  RESERVE=$((RESERVE+OLD_KB+MAX_KB))
 fi
 AVAILABLE=$(df -k "$ROOT" | tail -1 | awk '{print $4}')
+if [ "$AVAILABLE" -lt "$RESERVE" ] && [ "$TEST_ROOT" = 0 ]; then
+    # 备份头寸不足:清掉上一代回退备份再复测(本次安装会新建自己的备份)
+    rm -rf "$ROOT/nx5/backups" "$ROOT/deployment-backups" 2>/dev/null || :
+    mkdir -p "$ROOT/nx5/backups"; BACK=''; PENDING_WRITTEN=0
+    echo '备份头寸不足，已清理全部升级回退备份后重试'
+    AVAILABLE=$(df -k "$ROOT" | tail -1 | awk '{print $4}')
+fi
 [ "$AVAILABLE" -ge "$RESERVE" ] || fail 7 "空间不足：备份及回退需 $RESERVE KB，可用 $AVAILABLE KB (模式 $LINK_MODE)"
 BACK="$ROOT/nx5/backups/$(date +%Y%m%d-%H%M%S)-$$"
 mkdir -p "$BACK/files"; : > "$BACK/changed-files"
