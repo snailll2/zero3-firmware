@@ -1,0 +1,17 @@
+{
+  "version": "2.0.63+20261211",
+  "status": "passed",
+  "checks": [
+    "ARM executable version and package signature",
+    "OTA host regressions",
+    "proxy bootstrap fixtures",
+    "storage migration and retirement",
+    "storage guard rollback protection",
+    "log persistence coalescing and caps",
+    "post-boot health and rollback",
+    "full installer fresh/reinstall/corruption/copy fallback/low-space/failed restoration",
+    "canonical-only standalone download and cleanup"
+  ],
+  "device_install_tested": true,
+  "note": "Isolated tests passed. The same bundle was then installed on dev panel 192.168.50.220 through the device's own offline signed upgrade channel (2.0.62 -> 2.0.63): envelope uploaded in 10.0 s, Ed25519 signature verified, install job SUCCESS, /api/version correct, running GUI and log daemon md5 match the packaged binaries; layout file byte-identical and six configuration endpoints unchanged; screen wake and real touch (settings open/back) verified; 19 update checks left the GUI handle count at 20."
+}
