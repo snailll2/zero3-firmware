@@ -1,0 +1,17 @@
+{
+  "version": "2.0.64+20261211",
+  "status": "passed",
+  "checks": [
+    "ARM executable version and package signature",
+    "OTA host regressions",
+    "proxy bootstrap fixtures",
+    "storage migration and retirement",
+    "storage guard rollback protection",
+    "log persistence coalescing and caps",
+    "post-boot health and rollback",
+    "full installer fresh/reinstall/corruption/copy fallback/low-space/failed restoration",
+    "canonical-only standalone download and cleanup"
+  ],
+  "device_install_tested": true,
+  "note": "Isolated tests passed. The same bundle was then installed on dev panel 192.168.50.220 through the device's own offline signed upgrade channel (2.0.63 -> 2.0.64): envelope uploaded in 10.1 s, Ed25519 signature verified, install job SUCCESS, /api/version correct, running GUI md5 matches the packaged binary; layout file byte-identical and six configuration endpoints unchanged. Boot-order check on the installed package: with the page cache dropped and the GUI restarted, at +2 s the overview card read \"0 on / 0 entities + 6 entities not connected\" and half a second later \"3 on / 6 entities\" with the footer gone; the list header read \"6 entities, 3 on\" with groups \"living room / ungrouped\"."
+}
