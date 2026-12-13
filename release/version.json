@@ -1,13 +1,13 @@
 {
-  "version": "2.0.64+20261211",
-  "release_date": "2026-12-11",
+  "version": "2.0.65+20261213",
+  "release_date": "2026-12-13",
   "file": "release/nx5gui_latest.tar.gz",
-  "size": 15382377,
-  "md5": "5b1bbe622df41cf61245a9801279ee46",
-  "sig": "fa41695b50ef0e1fec72e77b2679da862dac95657fc783d300a466de611c5d2611482b92d58f1d533f711e75ba82b456426f502a66fe5649ed3fa218d74d140f",
+  "size": 15382763,
+  "md5": "0a6598dbe0e1beca92be29bf78346ccb",
+  "sig": "c065831b3f6daf8af66f0bd40bea32e1903bacf07ddb39366d12f2fb20b1110b42ed2b06165bb8a597f4ddcad6d816cad270c2dfb1f84b91f5ccf4fc0b07bf0a",
   "notes": [
-    "修复概览摘要卡在重启后一直显示\"N 个实体未接入\"(实体其实已接入)",
-    "概览列表里没有区域的实体归入\"未分区\",不再出现名为 None 的分组",
-    "概览列表在开机初期打开时,实体载入后自动补全"
+    "点首页右上角 HA/Wi-Fi/蓝牙/米家云/有线/Zigbee 芯片不再进入无响应的设置页",
+    "现在会打开真正可操作的对应设置页(如 Zigbee 开关与服务状态)",
+    "其他界面行为不变"
   ]
 }

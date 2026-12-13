@@ -5,7 +5,7 @@ set -eu
 umask 077
 BASE=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 ARCHIVE="$BASE/release/nx5gui_latest.tar.gz"
-EXPECTED_SHA256='8ca6cf22de5cebff5eab85bd20fe0fbd73bb7e6a2096487e59b999be60a1ee0b'
+EXPECTED_SHA256='674b1f5200ad3886a2a08243dae1bdbabf871174890cb75b90933b88bde2b498'
 ROOT=/data
 DIRECT_ARCHIVE=''
 DIRECT_DIR=''
