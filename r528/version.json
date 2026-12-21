@@ -2,12 +2,12 @@
   "version": "2.0.65+20261213",
   "release_date": "2026-12-21",
   "file": "r528/nx5gui_latest.tar.gz",
-  "size": 10102018,
-  "md5": "757931cde65b6eef2575ec262a7d74f0",
-  "sig": "3b973d30857aabce801ff88837fa121d2b3d903dad762bc7a0a2b5ef7498a5e1685e5d19bebaebe88bf67817a7ed6da3485e05ca61d096e9d7ce604284dd8102",
+  "size": 10102113,
+  "md5": "ed5db6096561b0b5b87161e116386a79",
+  "sig": "f31b68f58642efd4a2e2e9e693b4f4902f525df65f1fcf5a291fe3579d7067422ea7c88ecfdfc9259ad7e4aa57e3754f33f33c212a12bf04e866db9adc75370a",
   "notes": [
     "R528 平台（139/183）独立发布目录，与 NX5 的 release/ 分开",
-    "含触摸量程修复、WiFi 扫描/配网适配、更新检查读 r528/ 目录",
+    "含触摸量程修复、WiFi 扫描/配网适配、更新检查读 r528/ 目录、实体键启用修复（environment.sh 导出）",
     "R528 手工安装包（nx5gui_r528.tar.gz 内容）"
   ]
 }
