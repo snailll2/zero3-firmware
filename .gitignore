@@ -25,3 +25,7 @@ rules.json
 !rules.json
 !release/specs/
 !release/specs/rules.json
+
+# R528 独立发布目录（负载与 NX5 相同文件名，勿被上面的 nx5gui_latest.tar.gz 规则吃掉）
+!r528/
+!r528/nx5gui_latest.tar.gz
