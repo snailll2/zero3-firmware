@@ -186,6 +186,9 @@ curl -fL https://raw.githubusercontent.com/snailll2/zero3-firmware/main/uninstal
 
 需要设备有可用的 curl；也可用电脑下载后传入设备。当前卸载脚本仅关闭开机接管，保留账户、网络、布局、程序与备份，重启后恢复原厂启动。旧版 `PURGE=1`、`REBOOT=0` 参数不适用于此版；不要把改名整个 `/data/bin` 当成标准卸载步骤。
 
+## 固件激活
+安装完根据机器码换取激活码 可联系🐟 小野杂货铺
+
 ## 当前边界
 
 - 动态卡片设计器为 **Beta**；天气实时数据、部分高级领域和禁用的配置项以页面提示为准。
