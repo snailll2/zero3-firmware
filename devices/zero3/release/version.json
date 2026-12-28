@@ -1,0 +1,31 @@
+{
+  "version": "3.0.5+20261229",
+  "release_date": "2026-12-29",
+  "file": "release/nx5gui_latest.tar.gz",
+  "size": 23915349,
+  "md5": "37f6aef0d6b9e45d940c060bfa9fb785",
+  "sig": "187f04d8d5a5b7427354e13d8f0aaed23247a7d533ef275cf1ce157f3d84998cbd9dcacda40f4d22769a722131101390be2d0987b17a9323af42470765309609",
+  "notes": [
+    "Zero3 3.0 全平台发布",
+    "发布仓按设备分目录 devices/<platform>",
+    "NX5 安装包与离线升级包",
+    "Z6 / Moore 4c / Android 720 同步更新"
+  ],
+  "release_tag": "v3.0.5-20261229",
+  "device": "zero3",
+  "install": {
+    "file": "Zero3-NX5-3.0.5+20261229-install.zip",
+    "size": 23925625,
+    "sha256": "6ecb5828b455e30c3f20bd4e2b9ad1145ba8d1a3b181df3731ac769206d5ab98"
+  },
+  "offline": {
+    "file": "Zero3-NX5-3.0.5+20261229.signed.tar.gz",
+    "size": 23791287,
+    "sha256": "8e638d6812828d7509d485e44cc6d4e73044a663b29ab6c94915db199327641a"
+  },
+  "installer": "installer.sh",
+  "bootstrap": "bootstrap.sh",
+  "install_script": "install.sh",
+  "payload": "release/nx5gui_latest.tar.gz",
+  "version_manifest": "release/version.json"
+}

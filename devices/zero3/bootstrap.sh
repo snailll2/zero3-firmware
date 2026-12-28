@@ -8,9 +8,9 @@ set -eu
 CHECK=0
 case "${1:-}" in --check) CHECK=1;; '') ;; *) echo 'Usage: sh installer.sh [--check]'; exit 2;; esac
 DIR=${Z3_BOOTSTRAP_DIR:-/data/zero3/staging/installer}
-mkdir -p "$DIR/release"
+mkdir -p "$DIR/devices/zero3/release"
 cd "$DIR"
-cleanup_download() { rm -f install.sh.part release/nx5gui_latest.tar.gz.part release/nx5gui_latest.tar.gz; }
+cleanup_download() { rm -f devices/zero3/install.sh.part devices/zero3/release/nx5gui_latest.tar.gz.part devices/zero3/release/nx5gui_latest.tar.gz; }
 trap cleanup_download EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
@@ -83,17 +83,17 @@ fetch_verified() {
     echo "[!] All sources failed: $rel. Use PC offline transfer."
     return 4
 }
-fetch_verified install.sh install.sh
-EXPECTED=$(sed -n "s/^expected='\([0-9a-f]*\)'$/\1/p" install.sh)
-VER=$(sed -n "s/^ver='\([^']*\)'$/\1/p" install.sh)
+fetch_verified devices/zero3/install.sh devices/zero3/install.sh
+EXPECTED=$(sed -n "s/^expected='\([0-9a-f]*\)'$/\1/p" devices/zero3/install.sh)
+VER=$(sed -n "s/^ver='\([^']*\)'$/\1/p" devices/zero3/install.sh)
 echo "[*] Zero3 NX5 ${VER:-release}"
-fetch_verified release/nx5gui_latest.tar.gz release/nx5gui_latest.tar.gz "$EXPECTED"
+fetch_verified devices/zero3/release/nx5gui_latest.tar.gz devices/zero3/release/nx5gui_latest.tar.gz "$EXPECTED"
 if [ "$CHECK" = 1 ]; then
-    sh install.sh --check
+    sh devices/zero3/install.sh --check
     echo '[+] Check complete; no installation or reboot performed.'
     exit 0
 fi
-sh install.sh
-rm -f release/nx5gui_latest.tar.gz
+sh devices/zero3/install.sh
+rm -f devices/zero3/release/nx5gui_latest.tar.gz
 sync
 reboot

@@ -37,7 +37,7 @@ fetch_raw() {
     done
     return 1
 }
-fetch_raw version.json "$TMP/version.json" || { echo 'Cannot fetch version.json' >&2; exit 4; }
+fetch_raw devices/android720/version.json "$TMP/version.json" || { echo 'Cannot fetch version.json' >&2; exit 4; }
 VER=$(sed -n 's/.*"version"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$TMP/version.json" | head -n 1)
 [ -n "$VER" ] || { echo 'Cannot read version from version.json' >&2; exit 4; }
 FILE="zero3-android720-$VER.apk"

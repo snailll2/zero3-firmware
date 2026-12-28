@@ -1,0 +1,19 @@
+{
+  "device": "moore4c",
+  "version": "3.0.5+20261229",
+  "release_date": "2026-12-29",
+  "release_tag": "v3.0.5-20261229",
+  "notes": [
+    "Zero3 3.0 全平台发布",
+    "发布仓按设备分目录 devices/<platform>",
+    "NX5 安装包与离线升级包",
+    "Z6 / Moore 4c / Android 720 同步更新"
+  ],
+  "file": "zero3-moore4c-3.0.5+20261229.tar.gz",
+  "size": 7455459,
+  "sha256": "51c77427e6284f207a340dfc8a85af6396f918da8460c2889c65bbeed1013b4d",
+  "sha256_file": "zero3-moore4c-3.0.5+20261229.tar.gz.sha256",
+  "url": "https://github.com/snailll2/zero3-firmware/releases/download/v3.0.5-20261229/zero3-moore4c-3.0.5+20261229.tar.gz",
+  "installer": "installer-moore4c.sh",
+  "install_script": "install-inactive.sh"
+}

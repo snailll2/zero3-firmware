@@ -1,18 +1,18 @@
-# Zero3 NX5 3.0.4+20261229
+# Zero3 NX5 3.0.5+20261229
 
 适用范围为 NX5/Zero3 1024×600、Linkdora、原厂 4.4.1(12)，以设备 ioctrl.ko 指纹为准。
 仅用于已有完整 Linux 系统的应用安装和升级。不适用于 R528、安卓或其他板型。
 
 ## 一键安装（设备联网）
 
-在设备 telnet/串口 shell 执行（支持 `--check` 只校验不安装）：
+使用 `snailll2/zero3-firmware` `3.0` 分支 `devices/zero3/installer.sh`（支持 `--check` 只校验不安装）：
 
 ```sh
-sh installer.sh
+sh devices/zero3/installer.sh
 ```
 
-脚本会从 `snailll2/zero3-firmware` 的 `3.0` 分支下载当前安装器与匹配 payload，校验 SHA-256 后
-执行 `install.sh` 并重启。可通过 `Z3_GITHUB_PROXY` / `Z3_GITHUB_PROXIES` 指定前置 GitHub 代理。
+脚本会从 `3.0` 分支 `devices/zero3/` 下载当前安装器与匹配 payload，校验 SHA-256 后执行
+`install.sh` 并重启。可通过 `Z3_GITHUB_PROXY` / `Z3_GITHUB_PROXIES` 指定前置 GitHub 代理。
 
 ## 3.0 / 2.0.66 Web 离线升级
 

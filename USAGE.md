@@ -1,18 +1,22 @@
 # Zero3 3.0 安装与升级
 
-## NX5 / Zero3（1024×600）
+本仓库 `3.0` 分支按设备平台分为 `devices/<platform>/` 目录，每个目录含本设备脚本与
+`version.json`；根目录 `version.json` 为汇总索引。
+
+## Zero3 / NX5（`devices/zero3/`）
 
 ### 一键安装（设备联网）
 
-在设备 telnet/串口 shell 执行：
+在设备 telnet/串口 shell 进入或拉取 `devices/zero3/` 后执行：
 
 ```sh
-sh installer.sh --check   # 只下载并校验，不安装
-sh installer.sh           # 下载、校验、安装并重启
+sh devices/zero3/installer.sh --check   # 只下载并校验，不安装
+sh devices/zero3/installer.sh           # 下载、校验、安装并重启
 ```
 
 可通过 `Z3_GITHUB_PROXY`（单个）或 `Z3_GITHUB_PROXIES`（空格分隔多个，按顺序优先）
 指定 GitHub 反代；默认依次尝试 ghfast.top、gh-proxy.org、jsDelivr、raw GitHub。
+默认暂存目录为 `/data/zero3/staging/installer`。
 
 ### 离线安装 ZIP
 
@@ -35,59 +39,63 @@ reboot
 
 ### 在线升级
 
-3.0 固件从本仓库 `3.0` 分支的 `release/version.json` 与 `release/nx5gui_latest.tar.gz`
-检查并下载升级。2.0 设备继续使用 `main` 分支通道。
+3.0 固件从 `3.0` 分支 `devices/zero3/release/version.json` 与
+`devices/zero3/release/nx5gui_latest.tar.gz` 检查并下载升级；2.0 设备继续使用 `main` 分支通道。
 
-## Z6
-
-在主机（已连接设备 adb）执行一键升级：
+## Zero3S（`devices/zero3s/`）
 
 ```sh
-sh installer-z6.sh --check
-sh installer-z6.sh --latest
+sh devices/zero3s/installer-zero3s.sh --check
+sh devices/zero3s/installer-zero3s.sh
+```
+
+设备端下载 `zero3-zero3s-<ver>.tar.gz` 并以其 `.sha256` 校验后调用
+`install-zero3-release.sh --base /data/zero3s --image ...`。
+
+## Z6（`devices/z6/`）
+
+在主机（已连接设备 adb）执行：
+
+```sh
+sh devices/z6/installer-z6.sh --check
+sh devices/z6/installer-z6.sh --latest
 ```
 
 脚本从 `snailll2/zero3-firmware` 的 `v3.0.*` Release 获取 `zero3-z6-mtd4-<ver>.img`
 及 `.img.sha256`，推送到设备后由 `z6-update.sh` 校验、备份并刷写 mtd4；失败自动回滚。
-离线可用 `sh installer-z6.sh --image zero3-z6-mtd4-<ver>.img`。
+离线可用 `sh devices/z6/installer-z6.sh --image zero3-z6-mtd4-<ver>.img`。
 
-## Moore 4c
+## Moore 4c（`devices/moore4c/`）
 
 在设备上执行：
 
 ```sh
-sh installer-moore4c.sh --check
-sh installer-moore4c.sh
+sh devices/moore4c/installer-moore4c.sh --check
+sh devices/moore4c/installer-moore4c.sh
 ```
 
-脚本下载 `zero3-moore4c-<ver>.tar.gz` 并调用 `install-inactive.sh` 校验收包、进行只读
-回环验证并安装到 `/data/zero3-moore4c/releases/`，不切换启动链；激活仍按既有流程。
+脚本下载 `zero3-moore4c-<ver>.tar.gz` 并调用 `install-inactive.sh` 校验收包、进行
+只读回环验证并安装到 `/data/zero3-moore4c/releases/`，不切换启动链；激活仍按既有流程。
 
-## Android 720
+## Android 720（`devices/android720/`）
 
 主机执行：
 
 ```sh
-sh installer-android720.sh --check
-sh installer-android720.sh
+sh devices/android720/installer-android720.sh --check
+sh devices/android720/installer-android720.sh
 ```
 
 下载 `zero3-android720-<ver>.apk` 并 `adb install -r`。
 
-## Zero3S
+## 版本清单
 
-下载 `zero3-zero3s-<ver>.tar.gz`，使用 `install-zero3-release.sh --image ... --base /data/zero3s`
-（与现有运行时升级流程一致）。Zero3S 真机到位前产物按候选镜像发布。
-
-## 版本清单字段
-
-`version.json` 保留 `version`、`release_date`、`file`、`size`、`md5`、`sig`、`notes`
-（供 2.0/3.0 在线升级验签），并附带：
-
-- `release_tag`：对应 GitHub Release 标签；
-- `install` / `offline`：NX5 安装 ZIP 与签名离线包的文件名、大小、SHA256；
-- `platforms.<platform>`：zero3 / zero3s / z6 / moore4c / android720 的文件名与校验信息；
-- `sdk`：插件开发 SDK 索引地址（`snailll2/zero3-plugins/sdk/latest.json`）。
+- 根 `version.json`：`version`、`release_date`、`release_tag`、`notes`、`devices`
+  （各设备目录及其 `version.json` 路径）与 `sdk` 索引地址。
+- `devices/zero3/version.json` 与 `devices/zero3/release/version.json`：保留 2.0/3.0 OTA
+  所需 `version/release_date/file/size/md5/sig/notes`，并附 `install`/`offline` 资产信息。
+- `devices/<platform>/version.json`：各平台的 Release 资产文件名、大小、SHA256、下载 URL
+  与配套脚本名。
 
 ## 回退与安全
 

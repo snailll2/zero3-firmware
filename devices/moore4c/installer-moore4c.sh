@@ -25,7 +25,7 @@ fetch() {
     fi
 }
 VERSION_JSON="$TMP/version.json"
-fetch "https://raw.githubusercontent.com/$G/$REF/version.json?t=$(date +%s)" "$VERSION_JSON"
+fetch "https://raw.githubusercontent.com/$G/$REF/devices/moore4c/version.json?t=$(date +%s)" "$VERSION_JSON"
 VER=$(sed -n 's/.*"version"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$VERSION_JSON" | head -n 1)
 [ -n "$VER" ] || { echo 'Cannot read version from version.json'; exit 4; }
 FILE="zero3-moore4c-$VER.tar.gz"
@@ -40,5 +40,5 @@ fetch "$BASE/$TAG/$FILE.sha256" "$TMP/$FILE.sha256"
 WANT=$(awk '{print $1}' "$TMP/$FILE.sha256")
 GOT=$(sha256sum "$TMP/$FILE" | awk '{print $1}')
 [ "$GOT" = "$WANT" ] || { echo 'SHA256 mismatch; abort.'; exit 5; }
-fetch "https://raw.githubusercontent.com/$G/$REF/install-inactive.sh?t=$(date +%s)" "$TMP/install-inactive.sh"
+fetch "https://raw.githubusercontent.com/$G/$REF/devices/moore4c/install-inactive.sh?t=$(date +%s)" "$TMP/install-inactive.sh"
 sh "$TMP/install-inactive.sh" "$WANT" < "$TMP/$FILE"
