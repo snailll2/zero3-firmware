@@ -6,9 +6,9 @@ here=$(CDPATH= cd "$(dirname "$0")" && pwd)
 root=/data
 check=0
 fixture=0
-ver='3.0.3+20261227'
+ver='3.0.4+20261229'
 archive="$here/release/nx5gui_latest.tar.gz"
-expected='3e4d39e8531ecc820d84cc1326370ac4226f7aa55d1db0c4b06f2047fe2a8bfe'
+expected='fac133b58ef34527d56758094ed429b1fb9bf48d7617a8cf280eb4815067c796'
 work=
 backup=
 active=0
