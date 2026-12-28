@@ -1,0 +1,23 @@
+{
+  "version": "3.0.3+20261227",
+  "release_date": "2026-12-27",
+  "file": "release/nx5gui_latest.tar.gz",
+  "size": 25406703,
+  "md5": "b827e06fd4dd46f8c27ba7b880b21944",
+  "sig": "66b365c51e4ce4c9548c779d390efa085ea0630dcc71b01c0156ea68df44591a12feecb753ca57de7a66674b37845744a56abf0d7fdddeb79be9e938566ffd02",
+  "notes": [
+    "NX5 Linkdora 4.4.1(12) 专用，升级到 Zero3",
+    "保留 2.0 数据目录，需重新配置新版插件"
+  ],
+  "release_tag": "v3.0.3-20261227",
+  "install": {
+    "file": "Zero3-NX5-3.0.3+20261227-install.zip",
+    "size": 25416506,
+    "sha256": "1f20d6dcf5d70988675f9bebda8abce9aa5e2ed8369edd9bb95957a276bcdbae"
+  },
+  "offline": {
+    "file": "Zero3-NX5-3.0.3+20261227.signed.tar.gz",
+    "size": 25282166,
+    "sha256": "8b12d46e92eca60f51bcfe08db271adf0a9e3c28c2f7f7f4c417a33786cde95f"
+  }
+}

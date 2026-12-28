@@ -1,0 +1,175 @@
+#!/bin/sh
+# Zero3 NX5. The 2.0 Web verifier extracts this as deploy_runtime.sh.
+set -eu
+umask 077
+here=$(CDPATH= cd "$(dirname "$0")" && pwd)
+root=/data
+check=0
+fixture=0
+ver='3.0.3+20261227'
+archive="$here/release/nx5gui_latest.tar.gz"
+expected='3e4d39e8531ecc820d84cc1326370ac4226f7aa55d1db0c4b06f2047fe2a8bfe'
+work=
+backup=
+active=0
+ota=0
+fail() { echo "$*" >&2; exit 1; }
+while [ "$#" -gt 0 ]; do
+    case "$1" in
+        --check) check=1 ;;
+        --root) shift; root=$(cd "$1" && pwd -P); fixture=1
+            case "$root" in /tmp/?*|/private/tmp/?*) ;; *) fail 'Test roots must be under /tmp' ;; esac ;;
+        *) fail 'Usage: sh install.sh [--check] [--root /tmp/fixture]' ;;
+    esac
+    shift
+done
+if [ -n "${NX5_OTA_ARCHIVE:-}" ]; then
+    ota=1
+    archive=$NX5_OTA_ARCHIVE
+    [ "${NX5_OTA_VERSION:-}" = "$ver" ] || fail 'Wrong OTA version'
+    case "${NX5_OTA_JOB:-}" in ''|*[!a-zA-Z0-9_-]*) fail 'Invalid OTA job' ;; esac
+fi
+report() {
+    [ "$ota" = 1 ] || return 0
+    dir=$root/nx5/update
+    mkdir -p "$dir"
+    printf '{"job_id":"%s","version":"%s","phase":"%s","status":"%s","progress":%s,"error":"%s"}\n' \
+      "$NX5_OTA_JOB" "$ver" "$1" "$2" "$3" "$4" >"$dir/result.json.new"
+    mv "$dir/result.json.new" "$dir/result.json"
+}
+cleanup() {
+    rc=$?
+    trap - EXIT INT TERM HUP
+    if [ "$active" = 1 ]; then
+        sh "$backup/rollback.sh" || echo "Restore manually from $backup" >&2
+    fi
+    if [ "$rc" != 0 ]; then report failed FAILED 0 'Zero3 installation failed; inspect upgrade log' || :; fi
+    [ -z "$work" ] || rm -rf "$work"
+    exit "$rc"
+}
+trap cleanup EXIT
+trap 'exit 1' INT TERM HUP
+if [ "$fixture" = 0 ]; then
+    [ "$(id -u)" = 0 ] || fail 'Root required'
+    md5sum /system/ko/ioctrl.ko | grep -q '^432548a30f4bfca392c937b18d3b43da ' || fail 'Unsupported NX5 board'
+    for f in linkdora_broker aciga_devinfo; do test -x "/system/user/bin/$f" || fail "Missing $f"; done
+    [ -c /dev/fb0 ] && [ -c /dev/vo ] || fail 'Missing display devices'
+    case "$(cat /sys/class/graphics/fb0/virtual_size)" in 1024,600|1024,1200) ;; *) fail 'Unsupported panel' ;; esac
+fi
+if [ "$ota" = 1 ]; then
+    [ "$(md5sum "$archive" | cut -d' ' -f1)" = "${NX5_OTA_MD5:?}" ] || fail 'OTA payload mismatch'
+else
+    [ "$(sha256sum "$archive" | cut -d' ' -f1)" = "$expected" ] || fail 'Payload mismatch'
+fi
+[ ! -e "$root/zero3/test/direct-pending" ] || fail 'Wait for the active boot to finish'
+for marker in autostart.disabled direct-trial memory-display; do
+    [ ! -e "$root/zero3/test/$marker" ] || fail "Resolve $marker before upgrading"
+done
+work=$(mktemp -d "$root/.z3-stage.XXXXXX")
+tar -xzf "$archive" -C "$work" DEPLOY-FILES
+: >"$work/list"
+: >"$work/plan"
+need=4096
+while read -r hash size mode rel; do
+    case "$rel" in *..*|/*|''|*[!A-Za-z0-9_./+-]*) fail 'Invalid release path' ;; esac
+    dest=$root/$rel
+    dir=${dest%/*}
+    while [ "$dir" != "$root" ]; do
+        [ ! -L "$dir" ] || fail "Unexpected directory link: $dir"
+        dir=${dir%/*}
+    done
+    case "$rel" in
+        zero3/packages/*|zero3/test/board-native-zero3.json)
+            if [ -e "$dest" ]; then
+                if [ "$rel" = zero3/packages/.trusted-publisher.pem ]; then
+                    [ "$(sha256sum "$dest" | cut -d' ' -f1)" = "$hash" ] || fail 'Existing plugin publisher differs'
+                fi
+                continue
+            fi ;;
+    esac
+    if [ -f "$dest" ] && [ ! -L "$dest" ] && [ "$(sha256sum "$dest" | cut -d' ' -f1)" = "$hash" ]; then
+        case "$mode" in 755|700) [ ! -x "$dest" ] || continue ;; *) continue ;; esac
+    fi
+    if [ -e "$dest" ] && [ ! -L "$dest" ]; then
+        [ -f "$dest" ] || fail "Unexpected target: $dest"
+        need=$((need + $(du -k "$dest" | awk '{print $1}')))
+    fi
+    echo "$rel" >>"$work/list"
+    echo "$hash $mode $rel" >>"$work/plan"
+    need=$((need + (size+1023)/1024 + 8))
+done <"$work/DEPLOY-FILES"
+free=$(df -k "$root" | awk 'END{print $4}')
+echo "Zero3 $ver: $(wc -l <"$work/list") payload changes, need ${need}KB, free ${free}KB"
+[ "$free" -ge "$need" ] || fail 'Insufficient space; no files replaced'
+if [ -s "$work/list" ]; then
+    tar -xzf "$archive" -C "$work" -T "$work/list"
+fi
+while read -r hash mode rel; do
+    [ -f "$work/$rel" ] && [ ! -L "$work/$rel" ] || fail "Missing $rel"
+    [ "$(sha256sum "$work/$rel" | cut -d' ' -f1)" = "$hash" ] || fail "Hash mismatch: $rel"
+    chmod "$mode" "$work/$rel"
+    case "$rel" in *.sh) sh -n "$work/$rel" ;; esac
+done <"$work/plan"
+# Keep valid operator binding. Never ship a development IP or a loopback-only LAN value.
+ipfile=zero3/test/web-lan-address
+old=$(cat "$root/$ipfile" 2>/dev/null || :)
+if [ -z "$old" ] || [ "$old" = 127.0.0.1 ]; then
+    if [ "$fixture" = 1 ]; then
+        addr=192.168.99.2
+    else
+        addr=$(ip -4 addr show | awk '$1=="inet" && $2 !~ /^127\./ {split($2,a,"/");if(!first)first=a[1];if($NF=="eth0"){print a[1];found=1;exit}} END{if(!found)print first}')
+    fi
+    case "$addr" in 10.*|192.168.*|172.1[6-9].*|172.2[0-9].*|172.3[01].*) ;; *) fail 'Configure a private IPv4 address first' ;; esac
+    mkdir -p "$work/zero3/test"
+    echo "$addr" >"$work/$ipfile"
+    echo "$ipfile" >>"$work/list"
+fi
+for rel in zero3/test/direct-boot productionTest; do
+    if [ ! -e "$root/$rel" ]; then
+        mkdir -p "$work/$(dirname "$rel")"
+        : >"$work/$rel"
+        echo "$rel" >>"$work/list"
+    fi
+done
+[ "$check" = 0 ] || { echo 'Preflight passed'; exit 0; }
+if [ -s "$work/list" ]; then
+    backup=$(mktemp -d "$root/zero3-backup.XXXXXX")
+    mkdir "$backup/files"
+    : >"$backup/changed"
+    cat >"$backup/rollback.sh" <<'ROLL'
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")"
+root=$(dirname "$PWD")
+while read -r f; do
+    if [ -L "files/$f" ] || [ -f "files/$f" ]; then
+        cp -a "files/$f" "$root/$f.restore"
+        mv -f "$root/$f.restore" "$root/$f"
+    else
+        rm -f "$root/$f"
+    fi
+done <changed
+sync
+ROLL
+    echo "Rollback before reboot: sh $backup/rollback.sh"
+    active=1
+    for dir in nand-1 zero3/gate zero3/settings/workspace zero3/settings/background zero3/settings/assets zero3/files zero3/mijia/store zero3/mijia/cache zero3/mijia/gate zero3/credentials/mijia zero3/native-run; do
+        mkdir -p "$root/$dir"
+    done
+    while read -r rel; do
+        target=$root/$rel
+        mkdir -p "${target%/*}" "$backup/files/$(dirname "$rel")"
+        if [ -f "$target" ] || [ -L "$target" ]; then cp -a "$target" "$backup/files/$rel"; fi
+        echo "$rel" >>"$backup/changed"
+        mv -f "$work/$rel" "$target"
+    done <"$work/list"
+fi
+sync
+report rebooting RUNNING 90 ''
+active=0
+echo 'Installed. Reboot to activate.'
+if [ "$ota" = 1 ] && [ "$fixture" = 0 ]; then
+    rm -rf "$work"; work=
+    sync
+    reboot
+fi
