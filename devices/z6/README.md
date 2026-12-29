@@ -7,7 +7,7 @@
 ```sh
 sh installer-z6.sh --check
 sh installer-z6.sh --latest
-# 离线：sh installer-z6.sh --image zero3-z6-mtd4-<ver>.img
+# 离线：sh installer-z6.sh --image z3-z6-mtd4-<ver>.img
 ```
 
-镜像产物为 Release 中的 `zero3-z6-mtd4-<ver>.img` 与其 `.sha256`。
+镜像产物为 Release 中的 `z3-z6-mtd4-<ver>.img` 与其 `.sha256`。

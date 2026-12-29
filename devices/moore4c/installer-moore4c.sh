@@ -28,7 +28,7 @@ VERSION_JSON="$TMP/version.json"
 fetch "https://raw.githubusercontent.com/$G/$REF/devices/moore4c/version.json?t=$(date +%s)" "$VERSION_JSON"
 VER=$(sed -n 's/.*"version"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$VERSION_JSON" | head -n 1)
 [ -n "$VER" ] || { echo 'Cannot read version from version.json'; exit 4; }
-FILE="zero3-moore4c-$VER.tar.gz"
+FILE="z3-moore4c-$VER.tar.gz"
 TAG="v$(printf '%s' "$VER" | tr '+' '-')"
 echo "[*] Zero3 Moore 4c $VER ($FILE)"
 if [ "$CHECK" = 1 ]; then

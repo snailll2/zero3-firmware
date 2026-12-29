@@ -9,12 +9,12 @@
     "NX5 安装包与离线升级包",
     "Z6 / Moore 4c / Android 720 同步更新"
   ],
-  "file": "zero3-zero3s-3.0.5+20261229.tar.gz",
+  "file": "z3-zero3s-3.0.5+20261229.tar.gz",
   "size": 6637573,
   "sha256": "b662c55879c120729ffc1436edd0c005e0828870484c04c54128b13f06cef8eb",
-  "sha256_file": "zero3-zero3s-3.0.5+20261229.tar.gz.sha256",
-  "url": "https://raw.githubusercontent.com/snailll2/zero3-firmware/3.0/devices/zero3s/release/zero3-zero3s-3.0.5+20261229.tar.gz",
-  "release_url": "https://github.com/snailll2/zero3-firmware/releases/download/v3.0.5-20261229/zero3-zero3s-3.0.5+20261229.tar.gz",
+  "sha256_file": "z3-zero3s-3.0.5+20261229.tar.gz.sha256",
+  "url": "https://raw.githubusercontent.com/snailll2/zero3-firmware/3.0/devices/zero3s/release/z3-zero3s-3.0.5+20261229.tar.gz",
+  "release_url": "https://github.com/snailll2/zero3-firmware/releases/download/v3.0.5-20261229/z3-zero3s-3.0.5+20261229.tar.gz",
   "installer": "installer-zero3s.sh",
   "install_script": "install-zero3-release.sh"
 }

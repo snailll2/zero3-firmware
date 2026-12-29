@@ -8,4 +8,4 @@ sh installer-android720.sh --check
 sh installer-android720.sh
 ```
 
-APK 为 Release 中的 `zero3-android720-<ver>.apk`。
+APK 为 Release 中的 `z3-android720-<ver>.apk`。

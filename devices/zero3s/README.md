@@ -9,4 +9,4 @@ sh installer-zero3s.sh --check
 sh installer-zero3s.sh
 ```
 
-镜像产物为 Release 中的 `zero3-zero3s-<ver>.tar.gz`。
+镜像产物为 Release 中的 `z3-zero3s-<ver>.tar.gz`。

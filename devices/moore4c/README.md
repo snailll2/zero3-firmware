@@ -9,4 +9,4 @@ sh installer-moore4c.sh --check
 sh installer-moore4c.sh
 ```
 
-释放包为 Release 中的 `zero3-moore4c-<ver>.tar.gz`；激活仍按既有流程手动进行。
+释放包为 Release 中的 `z3-moore4c-<ver>.tar.gz`；激活仍按既有流程手动进行。

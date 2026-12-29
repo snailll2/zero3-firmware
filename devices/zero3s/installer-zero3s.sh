@@ -28,7 +28,7 @@ VERSION_JSON="$TMP/version.json"
 fetch "https://raw.githubusercontent.com/$G/$REF/devices/zero3s/version.json?t=$(date +%s)" "$VERSION_JSON"
 VER=$(sed -n 's/.*"version"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$VERSION_JSON" | head -n 1)
 [ -n "$VER" ] || { echo 'Cannot read version from devices/zero3s/version.json'; exit 4; }
-FILE="zero3-zero3s-$VER.tar.gz"
+FILE="z3-zero3s-$VER.tar.gz"
 TAG="v$(printf '%s' "$VER" | tr '+' '-')"
 echo "[*] Zero3S $VER ($FILE)"
 if [ "$CHECK" = 1 ]; then

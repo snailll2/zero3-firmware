@@ -12,5 +12,5 @@ sh installer.sh --check
 sh installer.sh
 ```
 
-安装 ZIP 与签名离线升级包见对应 Release 资产（`Zero3-NX5-<ver>-install.zip` /
-`Zero3-NX5-<ver>.signed.tar.gz`）。详细步骤见仓库根 [USAGE.md](../../USAGE.md)。
+安装 ZIP 与签名离线升级包见对应 Release 资产（`z3-zero3-<ver>-install.zip` /
+`z3-zero3-<ver>.signed.tar.gz`），也可直接取本目录 `release/` 下的更新包。详细步骤见仓库根 [USAGE.md](../../USAGE.md)。

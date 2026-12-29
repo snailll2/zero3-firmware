@@ -12,39 +12,39 @@
     "zero3": {
       "dir": "devices/zero3",
       "version": "devices/zero3/version.json",
-      "file": "Zero3-NX5-3.0.5+20261229-install.zip",
-      "size": 23925655,
-      "sha256": "31c39e155f34a65eb8ca6a40033989219d4e25cfc1f8631d8ef044c91317d487",
-      "offline": "Zero3-NX5-3.0.5+20261229.signed.tar.gz",
-      "offline_sha256": "7d3a2190828568d423353582b1f655eab41a7298da71497f2da72774362dfd76"
+      "file": "z3-zero3-3.0.5+20261229-install.zip",
+      "size": 23925648,
+      "sha256": "01673861c9668508fab5a15c8b5587f17b2679ad04c272558169734face5b754",
+      "offline": "z3-zero3-3.0.5+20261229.signed.tar.gz",
+      "offline_sha256": "a18933ec94cef4f006fc9cbc3413721e5df4840a0e28f84ae4a23637f5ce9a33"
     },
     "zero3s": {
       "dir": "devices/zero3s",
       "version": "devices/zero3s/version.json",
-      "file": "zero3-zero3s-3.0.5+20261229.tar.gz",
+      "file": "z3-zero3s-3.0.5+20261229.tar.gz",
       "size": 6637573,
       "sha256": "b662c55879c120729ffc1436edd0c005e0828870484c04c54128b13f06cef8eb"
     },
     "z6": {
       "dir": "devices/z6",
       "version": "devices/z6/version.json",
-      "file": "zero3-z6-mtd4-3.0.5+20261229.img",
+      "file": "z3-z6-mtd4-3.0.5+20261229.img",
       "size": 10485760,
-      "sha256": "70293c3acb6c7f283e180ec35a8fd1174f0b9d00f4c35a8269027cbead775d81"
+      "sha256": "b97f8415b46f8dd46dc695447050902aba3400c93d45cc7b2c4ef3a1fb288919"
     },
     "moore4c": {
       "dir": "devices/moore4c",
       "version": "devices/moore4c/version.json",
-      "file": "zero3-moore4c-3.0.5+20261229.tar.gz",
+      "file": "z3-moore4c-3.0.5+20261229.tar.gz",
       "size": 7455440,
       "sha256": "a5d8fcbdfbf9d813365f2dcd9e96d5d5344db6f44c102ecb6d7851f526de8b3c"
     },
     "android720": {
       "dir": "devices/android720",
       "version": "devices/android720/version.json",
-      "file": "zero3-android720-3.0.5+20261229.apk",
+      "file": "z3-android720-3.0.5+20261229.apk",
       "size": 69104516,
-      "sha256": "74841920866a3dae583c929d7381e614817efc82e410b3d356f7d40157d7973b"
+      "sha256": "4d04d986eb9fdc682814aa5fbfaba6840d4b7e0a00a4ed51d7adc583e3e6488b"
     }
   },
   "plugins": {

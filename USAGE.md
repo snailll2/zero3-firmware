@@ -20,7 +20,7 @@ sh devices/zero3/installer.sh           # 下载、校验、安装并重启
 
 ### 离线安装 ZIP
 
-下载 Release 中的 `Zero3-NX5-<ver>-install.zip`，解压后传至设备可执行读取的目录：
+下载 Release 中的 `z3-zero3-<ver>-install.zip`，解压后传至设备可执行读取的目录：
 
 ```sh
 sh install.sh --check
@@ -34,7 +34,7 @@ reboot
 
 ### Web 离线升级包
 
-将 Release 中的 `Zero3-NX5-<ver>.signed.tar.gz` 原文件上传到 Web「备份与升级 → 离线升级」，
+将 Release 中的 `z3-zero3-<ver>.signed.tar.gz` 原文件上传（或直接用分支 `devices/zero3/release/version.json` 指向的负载）到 Web「备份与升级 → 离线升级」，
 设备校验签名、型号与空间后安装并重启。不要解压或改名为 ZIP。
 
 ### 在线升级
@@ -49,7 +49,7 @@ sh devices/zero3s/installer-zero3s.sh --check
 sh devices/zero3s/installer-zero3s.sh
 ```
 
-设备端下载 `zero3-zero3s-<ver>.tar.gz` 并以其 `.sha256` 校验后调用
+设备端下载 `z3-zero3s-<ver>.tar.gz` 并以其 `.sha256` 校验后调用
 `install-zero3-release.sh --base /data/zero3s --image ...`。
 
 ## Z6（`devices/z6/`）
@@ -61,9 +61,9 @@ sh devices/z6/installer-z6.sh --check
 sh devices/z6/installer-z6.sh --latest
 ```
 
-脚本从 `snailll2/zero3-firmware` 的 `v3.0.*` Release 获取 `zero3-z6-mtd4-<ver>.img`
+脚本从 `snailll2/zero3-firmware` 的 `v3.0.*` Release 获取 `z3-z6-mtd4-<ver>.img`
 及 `.img.sha256`，推送到设备后由 `z6-update.sh` 校验、备份并刷写 mtd4；失败自动回滚。
-离线可用 `sh devices/z6/installer-z6.sh --image zero3-z6-mtd4-<ver>.img`。
+离线可用 `sh devices/z6/installer-z6.sh --image z3-z6-mtd4-<ver>.img`。
 
 ## Moore 4c（`devices/moore4c/`）
 
@@ -74,7 +74,7 @@ sh devices/moore4c/installer-moore4c.sh --check
 sh devices/moore4c/installer-moore4c.sh
 ```
 
-脚本下载 `zero3-moore4c-<ver>.tar.gz` 并调用 `install-inactive.sh` 校验收包、进行
+脚本下载 `z3-moore4c-<ver>.tar.gz` 并调用 `install-inactive.sh` 校验收包、进行
 只读回环验证并安装到 `/data/zero3-moore4c/releases/`，不切换启动链；激活仍按既有流程。
 
 ## Android 720（`devices/android720/`）
@@ -86,7 +86,7 @@ sh devices/android720/installer-android720.sh --check
 sh devices/android720/installer-android720.sh
 ```
 
-下载 `zero3-android720-<ver>.apk` 并 `adb install -r`。
+下载 `z3-android720-<ver>.apk` 并 `adb install -r`。
 
 ## 版本清单
 

@@ -9,12 +9,12 @@
     "NX5 安装包与离线升级包",
     "Z6 / Moore 4c / Android 720 同步更新"
   ],
-  "file": "zero3-moore4c-3.0.5+20261229.tar.gz",
+  "file": "z3-moore4c-3.0.5+20261229.tar.gz",
   "size": 7455440,
   "sha256": "a5d8fcbdfbf9d813365f2dcd9e96d5d5344db6f44c102ecb6d7851f526de8b3c",
-  "sha256_file": "zero3-moore4c-3.0.5+20261229.tar.gz.sha256",
-  "url": "https://raw.githubusercontent.com/snailll2/zero3-firmware/3.0/devices/moore4c/release/zero3-moore4c-3.0.5+20261229.tar.gz",
-  "release_url": "https://github.com/snailll2/zero3-firmware/releases/download/v3.0.5-20261229/zero3-moore4c-3.0.5+20261229.tar.gz",
+  "sha256_file": "z3-moore4c-3.0.5+20261229.tar.gz.sha256",
+  "url": "https://raw.githubusercontent.com/snailll2/zero3-firmware/3.0/devices/moore4c/release/z3-moore4c-3.0.5+20261229.tar.gz",
+  "release_url": "https://github.com/snailll2/zero3-firmware/releases/download/v3.0.5-20261229/z3-moore4c-3.0.5+20261229.tar.gz",
   "installer": "installer-moore4c.sh",
   "install_script": "install-inactive.sh"
 }

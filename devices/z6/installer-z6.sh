@@ -33,7 +33,7 @@ if [ -z "${Z6_UPDATE_SCRIPT:-}" ]; then
     fi
 fi
 DEVZ="$BOOT_DIR/bin/z3hex"
-ASSET_PREFIX="zero3-z6-mtd4-"
+ASSET_PREFIX="z3-z6-mtd4-"
 ASSET_SUFFIX=".img"
 
 die() { echo "upgrade-167: $*" >&2; exit 1; }

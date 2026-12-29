@@ -40,7 +40,7 @@ fetch_raw() {
 fetch_raw devices/android720/version.json "$TMP/version.json" || { echo 'Cannot fetch version.json' >&2; exit 4; }
 VER=$(sed -n 's/.*"version"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$TMP/version.json" | head -n 1)
 [ -n "$VER" ] || { echo 'Cannot read version from version.json' >&2; exit 4; }
-FILE="zero3-android720-$VER.apk"
+FILE="z3-android720-$VER.apk"
 TAG="v$(printf '%s' "$VER" | tr '+' '-')"
 echo "[*] Zero3 Android720 $VER ($FILE)"
 [ "$CHECK" = 1 ] && { echo '[+] Check complete; no installation performed.'; exit 0; }
