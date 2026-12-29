@@ -1,30 +1,30 @@
 {
-  "version": "3.0.6+20261229",
+  "version": "3.0.7+20261229",
   "release_date": "2026-12-29",
-  "file": "z3-zero3-3.0.6+20261229.signed.tar.gz",
-  "size": 23546437,
-  "md5": "5193748bd5c5d03dde3646a4acf51e48",
-  "sig": "3f37b0c28c502c4c6e7eb72b05440febb033592286a1a29dc5f928e294fcb3c9e4729e7a4f77f028a77d9cdb767376ff68442b798455816d5a313f43ff8f9d0a",
+  "file": "z3-zero3-3.0.7+20261229.signed.tar.gz",
+  "size": 23549453,
+  "md5": "1f4650c3e295d0018a1067f1acb1a536",
+  "sig": "78b8cc0409c48610c6ff31ab9dafbc096f108eac8cf98846d93ed04ff2d72f509e94b8134638aea8d2ce377818d43820536204f61546e36f2a0c22f7f8802805",
   "notes": [
-    "安装包内置 uninstall.sh 卸载脚本",
-    "插件商店按设备提交 packages/<platform>",
-    "Web 工作台更新（多代理/按设备插件更新提示）",
-    "core 设置加载容错"
+    "修复安装包插件布局（插件不再显示异常）",
+    "插件默认启用演示实体/Web终端/监控/文件管理，重启自动启动",
+    "OTA 更新源与版本校验修复",
+    "Android720 原生 UI 与高分辨率支持"
   ],
-  "release_tag": "v3.0.6-20261229",
+  "release_tag": "v3.0.7-20261229",
   "device": "zero3",
   "install": {
-    "file": "z3-zero3-3.0.6+20261229-install.zip",
-    "size": 23435484,
-    "sha256": "806019da908251a7cc25a0f205ea672a8175e8159516aee8794a6e6e94eaa663"
+    "file": "z3-zero3-3.0.7+20261229-install.zip",
+    "size": 23438420,
+    "sha256": "cf48ea6df4bcc6e6f6f6ff3d4fe491cc9221afb3fa647a1970a0a7249266a7d9"
   },
   "offline": {
-    "file": "z3-zero3-3.0.6+20261229.signed.tar.gz",
-    "size": 23421705,
-    "sha256": "c35aa728dbc2dd9968e7c0a93f66273de40cd7ff8af04ffbc9a8d535179335ab"
+    "file": "z3-zero3-3.0.7+20261229.signed.tar.gz",
+    "size": 23424578,
+    "sha256": "a9e784a11d76e3f5eea99f6d53f20f17357af6086d3a6775f06b6b966ce30d83"
   },
   "installer": "installer.sh",
   "install_script": "install.sh",
   "uninstall": "uninstall.sh",
-  "package": "release/z3-zero3-3.0.6+20261229.signed.tar.gz"
+  "package": "release/z3-zero3-3.0.7+20261229.signed.tar.gz"
 }

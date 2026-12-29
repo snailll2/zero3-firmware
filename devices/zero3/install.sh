@@ -6,9 +6,9 @@ here=$(CDPATH= cd "$(dirname "$0")" && pwd)
 root=/data
 check=0
 fixture=0
-ver='3.0.6+20261229'
+ver='3.0.7+20261229'
 archive="$here/release/z3-zero3-$ver.signed.tar.gz"
-expected='49f3ec95d7a690ea8803e392f0b323250d4945e861f81495225836a6a9314012'
+expected='77681f54e63ccc4fc4100daccbb91a182d9d2e14cd2a489c7a4312b387ffd682'
 work=
 unwrap=
 backup=
@@ -87,7 +87,7 @@ while read -r hash size mode rel; do
         dir=${dir%/*}
     done
     case "$rel" in
-        zero3/packages/*|zero3/test/board-native-zero3.json)
+        zero3/packages/*|zero3/test/board-native-zero3.json|zero3/settings/*.json)
             if [ -e "$dest" ]; then
                 if [ "$rel" = zero3/packages/.trusted-publisher.pem ]; then
                     [ "$(sha256sum "$dest" | cut -d' ' -f1)" = "$hash" ] || fail 'Existing plugin publisher differs'

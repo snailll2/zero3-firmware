@@ -1,22 +1,22 @@
 {
   "device": "z6",
-  "version": "3.0.6+20261229",
+  "version": "3.0.7+20261229",
   "release_date": "2026-12-29",
-  "release_tag": "v3.0.6-20261229",
+  "release_tag": "v3.0.7-20261229",
   "notes": [
-    "NX5 安装包/离线包内置 uninstall.sh 卸载脚本",
-    "插件商店按设备目录发布 packages/<platform> 并更新 catalog",
-    "core 设置加载容错（插件设置异常不再影响核心启动）",
-    "Web 工作台更新（商店多代理/按设备更新提示）"
+    "修复安装包插件布局与启动自动应用",
+    "默认启用演示实体/Web终端/监控/文件管理",
+    "OTA 更新源与版本校验修复",
+    "Android720 原生 UI 与高分辨率支持"
   ],
-  "file": "z3-z6-mtd4-3.0.6+20261229.img",
+  "file": "z3-z6-mtd4-3.0.7+20261229.img",
   "size": 10485760,
-  "sha256": "c0bc70756cd283b107170d1a920bfd433a992265fc92d07d7a1679fb0b9b58ee",
-  "sha256_file": "z3-z6-mtd4-3.0.6+20261229.img.sha256",
-  "url": "https://raw.githubusercontent.com/snailll2/zero3-firmware/3.0/devices/z6/release/z3-z6-mtd4-3.0.6+20261229.img",
-  "release_url": "https://github.com/snailll2/zero3-firmware/releases/download/v3.0.6-20261229/z3-z6-mtd4-3.0.6+20261229.img",
-  "tar": "z3-z6-3.0.6+20261229.tar.gz",
-  "tar_sha256": "7ad3ce614c87caa6f114c35f56eeb4a4368d984a8d05766f6dcf22e8ec93c937",
+  "sha256": "789c62b6004a15c4d5a2ab6fb81f867dfffca780c309d78bd211d483d4695128",
+  "sha256_file": "z3-z6-mtd4-3.0.7+20261229.img.sha256",
+  "url": "https://raw.githubusercontent.com/snailll2/zero3-firmware/3.0/devices/z6/release/z3-z6-mtd4-3.0.7+20261229.img",
+  "release_url": "https://github.com/snailll2/zero3-firmware/releases/download/v3.0.7-20261229/z3-z6-mtd4-3.0.7+20261229.img",
+  "tar": "z3-z6-3.0.7+20261229.tar.gz",
+  "tar_sha256": "e58ff934f3c1c4a7a5fd62900ca65b2252a943b0e7ecf8042976480b3f300959",
   "installer": "installer-z6.sh",
   "update_script": "z6-update.sh"
 }

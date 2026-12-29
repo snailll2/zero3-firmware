@@ -1,20 +1,20 @@
 {
   "device": "moore4c",
-  "version": "3.0.6+20261229",
+  "version": "3.0.7+20261229",
   "release_date": "2026-12-29",
-  "release_tag": "v3.0.6-20261229",
+  "release_tag": "v3.0.7-20261229",
   "notes": [
-    "NX5 安装包/离线包内置 uninstall.sh 卸载脚本",
-    "插件商店按设备目录发布 packages/<platform> 并更新 catalog",
-    "core 设置加载容错（插件设置异常不再影响核心启动）",
-    "Web 工作台更新（商店多代理/按设备更新提示）"
+    "修复安装包插件布局与启动自动应用",
+    "默认启用演示实体/Web终端/监控/文件管理",
+    "OTA 更新源与版本校验修复",
+    "Android720 原生 UI 与高分辨率支持"
   ],
-  "file": "z3-moore4c-3.0.6+20261229.tar.gz",
-  "size": 7455462,
-  "sha256": "8af7ebc13b878b58e0c9b241863cd806b2715c6c2bd1df02adfde18f436abf88",
-  "sha256_file": "z3-moore4c-3.0.6+20261229.tar.gz.sha256",
-  "url": "https://raw.githubusercontent.com/snailll2/zero3-firmware/3.0/devices/moore4c/release/z3-moore4c-3.0.6+20261229.tar.gz",
-  "release_url": "https://github.com/snailll2/zero3-firmware/releases/download/v3.0.6-20261229/z3-moore4c-3.0.6+20261229.tar.gz",
+  "file": "z3-moore4c-3.0.7+20261229.tar.gz",
+  "size": 7473459,
+  "sha256": "27116755879a8e9f60733b7a517ddefa5d78afec4839042565a22d46b1ca337f",
+  "sha256_file": "z3-moore4c-3.0.7+20261229.tar.gz.sha256",
+  "url": "https://raw.githubusercontent.com/snailll2/zero3-firmware/3.0/devices/moore4c/release/z3-moore4c-3.0.7+20261229.tar.gz",
+  "release_url": "https://github.com/snailll2/zero3-firmware/releases/download/v3.0.7-20261229/z3-moore4c-3.0.7+20261229.tar.gz",
   "installer": "installer-moore4c.sh",
   "install_script": "install-inactive.sh"
 }
