@@ -1,12 +1,12 @@
 # 零洞 Zero3 UI · 固件发布仓
 
-本仓为固件发布仓，仅维护设备安装包、升级文件、安装脚本和使用说明。源码、构建工具及开发文档在源码仓维护。安装完激活使用。
+本仓为固件发布仓，仅维护设备安装包、升级文件、安装脚本和使用说明。源码、构建工具及开发文档在源码仓维护。
 
 适用于 **NX5 / Zero3 /Zero3S· 1024 × 600 触屏面板**。基于 LVGL 9.6 与 Linux，将 Home Assistant、米家、可编排桌面、场景和 Web 管理整合到一块屏幕中，日常运行无需连接电脑。
 
-当前正式版 **2.0.65+20261213** · 更新说明见 [本版记录](docs/releases/2.0.65.md)。
+当前正式版 **2.0.67** · 更新说明见 [本版记录](docs/releases/2.0.67.md)。
 
-[下载正式版](https://github.com/snailll2/zero3-firmware/releases/latest) · [2.0 使用手册](USAGE.md) · [版本与升级验证](https://github.com/snailll2/zero3-firmware/blob/main/docs/releases/2.0.65.md)
+[下载正式版](https://github.com/snailll2/zero3-firmware/releases/latest) · [2.0 使用手册](USAGE.md) · [版本与升级验证](https://github.com/snailll2/zero3-firmware/blob/main/docs/releases/2.0.67.md)
 
 ## 2.0 能做什么
 
@@ -46,8 +46,8 @@
 
 | 用途 | 文件与步骤 |
 | --- | --- |
-| 首次安装 / 完整重新部署 | 下载 `zero3-2.0.65-full-deploy.zip`，在电脑解压，将**整个目录**传入设备，按下方命令安装。 |
-| Web 离线升级 | 下载 `zero3-2.0.65.signed.tar.gz`，打开「配置备份与升级」选择文件，校验后执行升级。 |
+| 首次安装 / 完整重新部署 | 下载 `zero3-2.0.67-full-deploy.zip`，在电脑解压，将**整个目录**传入设备，按下方命令安装。 |
+| Web 离线升级 | 下载 `zero3-2.0.67.signed.tar.gz`，打开「配置备份与升级」选择文件，校验后执行升级。 |
 | 在线升级 | 支持新升级引擎的设备，在 Web「配置备份与升级」中检查更新 → 下载更新 → 立即升级。 |
 
 ### Telnet 一键安装（新机 / 重新部署）
@@ -127,15 +127,16 @@ reboot
 
 ```json
 {
-  "version": "2.0.65+20261213",
+  "version": "2.0.67",
   "file": "release/nx5gui_latest.tar.gz",
-  "size": 15382763,
-  "md5": "0a6598dbe0e1beca92be29bf78346ccb",
+  "size": 25419311,
+  "md5": "2c0f411462f094d4beb03e116bd0eb5c",
   "sig": "<发布时生成的 Ed25519 签名，示例占位不可用于安装>",
   "notes": [
-    "点首页右上角 HA/Wi-Fi/蓝牙/米家云/有线/Zigbee 芯片不再进入无响应的设置页",
-    "现在会打开真正可操作的对应设置页(如 Zigbee 开关与服务状态)",
-    "其他界面行为不变"
+    "NX5 与 R528 合并为同一个通用更新包:固件按设备树自动分流,一个包两块板都能装",
+    "设备型号更名:NX5 面板=zero3,R528 面板=zero3s(兼容旧名 zero3-nx5/zero3-r528)",
+    "NX5 安装不再落 R528 子树,安装空间门槛按本板子集计算",
+    "R528 在线/离线升级走统一安装分支(按需解包,峰值占用更低)"
   ]
 }
 ```

@@ -5,7 +5,7 @@ set -eu
 umask 077
 BASE=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 ARCHIVE="$BASE/release/nx5gui_latest.tar.gz"
-EXPECTED_SHA256='674b1f5200ad3886a2a08243dae1bdbabf871174890cb75b90933b88bde2b498'
+EXPECTED_SHA256='388507b583b6933364aa8b9c5552b86c4a4fa9ea9b97904f9945ccf5dd5c7278'
 ROOT=/data
 DIRECT_ARCHIVE=''
 DIRECT_DIR=''
@@ -20,6 +20,29 @@ REASON=''
 # 让 GUI 看门狗/Web 状态拿到真实失败原因(2026-12-06 161:空间不足 exit 7
 # 发生在旧 trap 之前,result.json 残留旧 job,UI 只能无限显示 installing)。
 fail() { REASON=$2; echo "$2"; exit "$1"; }
+
+# 板型自适应(与固件 nx5_board 一致):R528(全志 sun8iw20)交由包内 r528 安装分支处理。
+# NX5_BOARD=nx5|r528 可强制(宿主沙箱测试用);否则读设备树 model。
+BOARD=${NX5_BOARD:-}
+if [ -z "$BOARD" ]; then
+    if grep -q sun8iw20 /proc/device-tree/model 2>/dev/null; then BOARD=r528; else BOARD=nx5; fi
+fi
+if [ "$BOARD" = r528 ]; then
+    A=${NX5_OTA_ARCHIVE:-$BASE/release/nx5gui_latest.tar.gz}
+    [ -s "$A" ] || fail 3 '缺少通用负载'
+    mkdir -p /data/nx5/update 2>/dev/null || :
+    # 通用包把 R528 安装分支放在 r528/scripts/ 下;老的单板 R528 包在包根 scripts/。
+    if tar -xzf "$A" -C /data/nx5/update r528/scripts/install_r528.sh 2>/dev/null; then
+        R5INST=/data/nx5/update/r528/scripts/install_r528.sh
+    elif tar -xzf "$A" -C /data/nx5/update scripts/install_r528.sh 2>/dev/null; then
+        R5INST=/data/nx5/update/scripts/install_r528.sh
+    else
+        fail 3 '无法解出 R528 安装分支'
+    fi
+    # OTA 作业由安装分支自己读 NX5_OTA_ARCHIVE;手工安装则把包内负载作为位置参数传入。
+    if [ -n "${NX5_OTA_ARCHIVE:-}" ]; then exec sh "$R5INST" "$@"; fi
+    exec sh "$R5INST" "$A" "$@"
+fi
 cleanup_download() { [ -z "$DIRECT_DIR" ] || rm -rf "$DIRECT_DIR"; }
 rollback() {
     [ "$APPLYING" = 1 ] || return 0
@@ -116,7 +139,14 @@ if [ "$TEST_ROOT" = 0 ]; then
     STAGING="$ROOT/nx5/staging"
     mkdir -p "$STAGING"
 fi
-STAGE_KB=$(gzip -dc "$ARCHIVE" | wc -c | awk '{print int(($1+1023)/1024)}')
+# 空间门槛按本板子集算:通用包带 DEPLOY-BOARDSIZE(每板解压后字节数),本板安装
+# 只解自己的子集(r528/* 在 NX5 上不解);老的单板包没有该成员,回退整包计数。
+BOARD_BYTES=$(tar -xOzf "$ARCHIVE" DEPLOY-BOARDSIZE 2>/dev/null | awk '$1=="nx5"{print $2}')
+if [ -n "${BOARD_BYTES:-}" ]; then
+    STAGE_KB=$(( (BOARD_BYTES+1023)/1024 ))
+else
+    STAGE_KB=$(gzip -dc "$ARCHIVE" | wc -c | awk '{print int(($1+1023)/1024)}')
+fi
 # 空间不足时先清空全部升级回退备份再复测一次(2026-12-06 用户定案;
 # 当前安装会自建全新备份,失败回退不受影响)
 STAGE_FREE=$(df -k "$STAGING" | tail -1 | awk '{print $4}')
@@ -131,8 +161,10 @@ WORK=$(mktemp -d "$STAGING/.nx5-full-install.XXXXXX")
 BOOT_ID=$(cat /proc/sys/kernel/random/boot_id 2>/dev/null || :)
 [ -z "$BOOT_ID" ] || printf '%s %s\n' "$BOOT_ID" "$$" > "$WORK/.nx5-stage-owner"
 PENDING_WRITTEN=0
-(umask 022; tar -xzf "$ARCHIVE" -C "$WORK")
-(cd "$WORK" && sha256sum -c DEPLOY-SHA256SUMS >/dev/null)
+# NX5 安装不解 r528/ 子树(通用包里 R528 专属成员,本板无用;解包也是白占峰值空间)。
+(umask 022; tar -xzf "$ARCHIVE" -C "$WORK" --exclude 'r528/*')
+grep -v ' r528/' "$WORK/DEPLOY-SHA256SUMS" > "$WORK/DEPLOY-SHA256SUMS.board"
+(cd "$WORK" && sha256sum -c DEPLOY-SHA256SUMS.board >/dev/null)
 for f in nx5gui nx5vo nx5_vdec_helper start_app.sh data_app.sh uninstall.sh bin/nx5blpub \
  nx5_conf/intercom/mijia_ca.cert nx5_conf/intercom/mijia_cloud_ca.crt \
  nx5_conf/intercom/curl nx5nss/libnss_dns.so.2 nx5nss/libnss_files.so.2 nx5nss/runtime/libc.so.6 \
@@ -206,7 +238,7 @@ echo '[3/5] 安装依赖、规则、主题和页面...'
 # All destinations come from the build-time allowlist, never from a household snapshot.
 # Active rules are user/runtime data. Preserve them; package rules remain a fallback.
 while IFS= read -r rel; do
-    case "$rel" in nx5gui|defaults/*) continue;; esac
+    case "$rel" in nx5gui|defaults/*|r528/*) continue;; esac
     if [ "$rel" = specs/rules.json ] && [ -s "$ROOT/nx5/cache/miot-specs/rules.json" ]; then
         install_file "$WORK/$rel" nx5/share/defaults/rules.json
         continue

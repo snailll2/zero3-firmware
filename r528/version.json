@@ -1,13 +1,14 @@
 {
-  "version": "2.0.65+20261213",
-  "release_date": "2026-12-21",
-  "file": "r528/nx5gui_latest.tar.gz",
-  "size": 10102346,
-  "md5": "d6992d34a1857fdc99dfaf06a2ed331e",
-  "sig": "23ebb140e79c1e746eff1b9a59f9736e527b933f35975d144d5139ac0dab3e8b4e4c5695d90596c94f8027a16143bb1e3e779304a1c22dfe0f256f158c9adc03",
+  "version": "2.0.67",
+  "release_date": "2026-12-29",
+  "file": "release/nx5gui_latest.tar.gz",
+  "size": 25419311,
+  "md5": "2c0f411462f094d4beb03e116bd0eb5c",
+  "sig": "5e38e6096ca7245ecfbd867221527cac85e91c202daeeb4cc94c57c66a0cae8ecd8cb35eb02dbd9c3603191f582972fcb76bf77d212f29296518a884f772fe0a",
   "notes": [
-    "R528 平台（139/183/166）独立发布目录，与 NX5 的 release/ 分开",
-    "含触摸量程修复、WiFi 扫描/配网适配、更新检查读 r528/ 目录、实体键启用、S98 开机占位拦截原厂 UI",
-    "R528 手工安装包（nx5gui_r528.tar.gz 内容）"
+    "NX5 与 R528 合并为同一个通用更新包:固件按设备树自动分流,一个包两块板都能装",
+    "设备型号更名:NX5 面板=zero3,R528 面板=zero3s(兼容旧名 zero3-nx5/zero3-r528)",
+    "NX5 安装不再落 R528 子树,安装空间门槛按本板子集计算",
+    "R528 在线/离线升级走统一安装分支(按需解包,峰值占用更低)"
   ]
 }
