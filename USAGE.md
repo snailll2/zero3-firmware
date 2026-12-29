@@ -90,6 +90,32 @@ reboot                   # 或 --reboot 自动重启
 
 ## Zero3S（`devices/zero3s/`）
 
+### 新机 / 重新部署（Telnet 一键安装）
+
+在电脑终端 `telnet <面板IP>` 登录后粘贴执行（下载源自动切换；安装后 Zero3S 栈
+自动重启，无需 reboot）：
+
+```sh
+(
+G=snailll2/zero3-firmware
+P=devices/zero3s
+F=installer-zero3s.sh
+for S in "ghfast.top/https://raw.githubusercontent.com/$G/3.0" "gh-proxy.org/https://raw.githubusercontent.com/$G/3.0" "cdn.jsdelivr.net/gh/$G@3.0" "raw.githubusercontent.com/$G/3.0"; do
+    echo "正在尝试下载源：https://$S"
+    if curl -fkL --connect-timeout 5 --max-time 30 "https://$S/$P/$F" -o "/tmp/$F" && [ -s "/tmp/$F" ] && sh -n "/tmp/$F"; then
+        echo '下载成功，开始执行安装脚本。'
+        sh "/tmp/$F" || { echo '安装失败，可重试或改用离线安装。'; exit 1; }
+        exit 0
+    fi
+    echo '当前源下载或校验失败，自动切换下一个下载源……'
+done
+echo '所有下载源均失败，请检查网络或使用离线安装。'
+exit 1
+)
+```
+
+### 命令行
+
 ```sh
 sh devices/zero3s/installer-zero3s.sh --check
 sh devices/zero3s/installer-zero3s.sh
@@ -100,20 +126,49 @@ sh devices/zero3s/installer-zero3s.sh
 
 ## Z6（`devices/z6/`）
 
-在主机（已连接设备 adb）执行：
+主机侧（设备无 HTTPS 客户端，下载在电脑完成；需 `adb` 连接设备）。把分支上两个
+脚本下载到同一目录后执行：
 
 ```sh
-sh devices/z6/installer-z6.sh --check
-sh devices/z6/installer-z6.sh --latest
+curl -fkLO "https://raw.githubusercontent.com/snailll2/zero3-firmware/3.0/devices/z6/installer-z6.sh"
+curl -fkLO "https://raw.githubusercontent.com/snailll2/zero3-firmware/3.0/devices/z6/z6-update.sh"
+sh installer-z6.sh --check
+sh installer-z6.sh --latest
 ```
 
-脚本从 `snailll2/zero3-firmware` 的 `v3.0.*` Release 获取 `z3-z6-mtd4-<ver>.img`
-及 `.img.sha256`，推送到设备后由 `z6-update.sh` 校验、备份并刷写 mtd4；失败自动回滚。
-离线可用 `sh devices/z6/installer-z6.sh --image z3-z6-mtd4-<ver>.img`。
+脚本优先从 3.0 分支 `devices/z6/release/` 获取 `z3-z6-mtd4-<ver>.img` 及
+`.img.sha256`（失败回退 `v3.0.*` Release 资产），推送到设备后由 `z6-update.sh`
+校验、备份并刷写 mtd4；失败自动回滚。离线可用
+`sh installer-z6.sh --image z3-z6-mtd4-<ver>.img`。
 
 ## Moore 4c（`devices/moore4c/`）
 
-在设备上执行：
+### 新机 / 重新部署（Telnet 一键安装）
+
+在电脑终端 `telnet <面板IP>` 登录后粘贴执行（下载并校验 release 包，安装为
+inactive 副本，不触碰原启动链；激活按既有流程手动进行）：
+
+```sh
+(
+G=snailll2/zero3-firmware
+P=devices/moore4c
+F=installer-moore4c.sh
+for S in "ghfast.top/https://raw.githubusercontent.com/$G/3.0" "gh-proxy.org/https://raw.githubusercontent.com/$G/3.0" "cdn.jsdelivr.net/gh/$G@3.0" "raw.githubusercontent.com/$G/3.0"; do
+    echo "正在尝试下载源：https://$S"
+    if curl -fkL --connect-timeout 5 --max-time 30 "https://$S/$P/$F" -o "/tmp/$F" && [ -s "/tmp/$F" ] && sh -n "/tmp/$F"; then
+        echo '下载成功，开始执行安装脚本。'
+        sh "/tmp/$F" || { echo '安装失败，可重试或改用离线安装。'; exit 1; }
+        echo '安装完成；激活仍按既有流程手动进行。'
+        exit 0
+    fi
+    echo '当前源下载或校验失败，自动切换下一个下载源……'
+done
+echo '所有下载源均失败，请检查网络或使用离线安装。'
+exit 1
+)
+```
+
+### 命令行
 
 ```sh
 sh devices/moore4c/installer-moore4c.sh --check
@@ -125,13 +180,15 @@ sh devices/moore4c/installer-moore4c.sh
 
 ## Android 720（`devices/android720/`）
 
-主机执行：
+主机侧（需 `curl` 与 `adb` 连接设备）：
 
 ```sh
-sh devices/android720/installer-android720.sh --check
-sh devices/android720/installer-android720.sh
+curl -fkLO "https://raw.githubusercontent.com/snailll2/zero3-firmware/3.0/devices/android720/installer-android720.sh"
+sh installer-android720.sh --check
+sh installer-android720.sh
 ```
 
+脚本读取分支 `devices/android720/version.json`（可加 `Z3_GITHUB_PROXIES` 反代），
 下载 `z3-android720-<ver>.apk` 并 `adb install -r`。
 
 ## 版本清单
