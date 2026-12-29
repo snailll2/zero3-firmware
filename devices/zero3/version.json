@@ -2,9 +2,9 @@
   "version": "3.0.5+20261229",
   "release_date": "2026-12-29",
   "file": "release/nx5gui_latest.tar.gz",
-  "size": 23915349,
-  "md5": "37f6aef0d6b9e45d940c060bfa9fb785",
-  "sig": "187f04d8d5a5b7427354e13d8f0aaed23247a7d533ef275cf1ce157f3d84998cbd9dcacda40f4d22769a722131101390be2d0987b17a9323af42470765309609",
+  "size": 23915198,
+  "md5": "960de9b21558914ef36fd3f97f062957",
+  "sig": "d39439657619dae920d2bbff7934a4349b8609dc65423298703d78b6297c52c7938c90a6864bb1f786d5b02d24bd177568793e23e3a998a8d1d42878b9b43106",
   "notes": [
     "Zero3 3.0 全平台发布",
     "发布仓按设备分目录 devices/<platform>",
@@ -15,13 +15,13 @@
   "device": "zero3",
   "install": {
     "file": "Zero3-NX5-3.0.5+20261229-install.zip",
-    "size": 23925625,
-    "sha256": "6ecb5828b455e30c3f20bd4e2b9ad1145ba8d1a3b181df3731ac769206d5ab98"
+    "size": 23925474,
+    "sha256": "e41bb08d342ee757dc278e87cd2caacf78a9e997f694f7110a18119090820a11"
   },
   "offline": {
     "file": "Zero3-NX5-3.0.5+20261229.signed.tar.gz",
-    "size": 23791287,
-    "sha256": "8e638d6812828d7509d485e44cc6d4e73044a663b29ab6c94915db199327641a"
+    "size": 23791679,
+    "sha256": "720835ab810416d244657ac84b16f1d37921ea74d49a25eb02a751d6733c477f"
   },
   "installer": "installer.sh",
   "bootstrap": "bootstrap.sh",

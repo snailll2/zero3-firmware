@@ -13,38 +13,38 @@
       "dir": "devices/zero3",
       "version": "devices/zero3/version.json",
       "file": "Zero3-NX5-3.0.5+20261229-install.zip",
-      "size": 23925625,
-      "sha256": "6ecb5828b455e30c3f20bd4e2b9ad1145ba8d1a3b181df3731ac769206d5ab98",
+      "size": 23925474,
+      "sha256": "e41bb08d342ee757dc278e87cd2caacf78a9e997f694f7110a18119090820a11",
       "offline": "Zero3-NX5-3.0.5+20261229.signed.tar.gz",
-      "offline_sha256": "8e638d6812828d7509d485e44cc6d4e73044a663b29ab6c94915db199327641a"
+      "offline_sha256": "720835ab810416d244657ac84b16f1d37921ea74d49a25eb02a751d6733c477f"
     },
     "zero3s": {
       "dir": "devices/zero3s",
       "version": "devices/zero3s/version.json",
       "file": "zero3-zero3s-3.0.5+20261229.tar.gz",
-      "size": 6637568,
-      "sha256": "53ffd776541aef5f63b383e23bb5dbe4993ea1e8a8612b555af7fcd34ced09fa"
+      "size": 6637573,
+      "sha256": "b662c55879c120729ffc1436edd0c005e0828870484c04c54128b13f06cef8eb"
     },
     "z6": {
       "dir": "devices/z6",
       "version": "devices/z6/version.json",
       "file": "zero3-z6-mtd4-3.0.5+20261229.img",
       "size": 10485760,
-      "sha256": "d7028395a3236ee6b9c1804147c16cf8b3453f380e14bd5338df454f1789e622"
+      "sha256": "da95b71e2a4095b28eea0e600e4800611dd33f999dc8dffa38e6f2fe7afe07be"
     },
     "moore4c": {
       "dir": "devices/moore4c",
       "version": "devices/moore4c/version.json",
       "file": "zero3-moore4c-3.0.5+20261229.tar.gz",
-      "size": 7455459,
-      "sha256": "51c77427e6284f207a340dfc8a85af6396f918da8460c2889c65bbeed1013b4d"
+      "size": 7455440,
+      "sha256": "a5d8fcbdfbf9d813365f2dcd9e96d5d5344db6f44c102ecb6d7851f526de8b3c"
     },
     "android720": {
       "dir": "devices/android720",
       "version": "devices/android720/version.json",
       "file": "zero3-android720-3.0.5+20261229.apk",
       "size": 69104516,
-      "sha256": "d557454a5fad9e4cfb410798bb75810b503d481c25beeb3079c83938c8202706"
+      "sha256": "1a0a8944d54db567a1e8924f9582a3e189695e6724fef425f8d453400c5056b0"
     }
   },
   "plugin_packages": [

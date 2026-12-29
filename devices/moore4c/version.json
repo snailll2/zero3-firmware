@@ -10,8 +10,8 @@
     "Z6 / Moore 4c / Android 720 同步更新"
   ],
   "file": "zero3-moore4c-3.0.5+20261229.tar.gz",
-  "size": 7455459,
-  "sha256": "51c77427e6284f207a340dfc8a85af6396f918da8460c2889c65bbeed1013b4d",
+  "size": 7455440,
+  "sha256": "a5d8fcbdfbf9d813365f2dcd9e96d5d5344db6f44c102ecb6d7851f526de8b3c",
   "sha256_file": "zero3-moore4c-3.0.5+20261229.tar.gz.sha256",
   "url": "https://github.com/snailll2/zero3-firmware/releases/download/v3.0.5-20261229/zero3-moore4c-3.0.5+20261229.tar.gz",
   "installer": "installer-moore4c.sh",
