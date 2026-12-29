@@ -1,20 +1,20 @@
 {
   "device": "zero3s",
-  "version": "3.0.5+20261229",
+  "version": "3.0.6+20261229",
   "release_date": "2026-12-29",
-  "release_tag": "v3.0.5-20261229",
+  "release_tag": "v3.0.6-20261229",
   "notes": [
-    "Zero3 3.0 全平台发布",
-    "发布仓按设备分目录 devices/<platform>",
-    "NX5 安装包与离线升级包",
-    "Z6 / Moore 4c / Android 720 同步更新"
+    "NX5 安装包/离线包内置 uninstall.sh 卸载脚本",
+    "插件商店按设备目录发布 packages/<platform> 并更新 catalog",
+    "core 设置加载容错（插件设置异常不再影响核心启动）",
+    "Web 工作台更新（商店多代理/按设备更新提示）"
   ],
-  "file": "z3-zero3s-3.0.5+20261229.tar.gz",
-  "size": 6637573,
-  "sha256": "b662c55879c120729ffc1436edd0c005e0828870484c04c54128b13f06cef8eb",
-  "sha256_file": "z3-zero3s-3.0.5+20261229.tar.gz.sha256",
-  "url": "https://raw.githubusercontent.com/snailll2/zero3-firmware/3.0/devices/zero3s/release/z3-zero3s-3.0.5+20261229.tar.gz",
-  "release_url": "https://github.com/snailll2/zero3-firmware/releases/download/v3.0.5-20261229/z3-zero3s-3.0.5+20261229.tar.gz",
+  "file": "z3-zero3s-3.0.6+20261229.tar.gz",
+  "size": 6640717,
+  "sha256": "9256eb946a50d15ac945c6c2aabe7b36afce48f3728e2cd336d588940a15c232",
+  "sha256_file": "z3-zero3s-3.0.6+20261229.tar.gz.sha256",
+  "url": "https://raw.githubusercontent.com/snailll2/zero3-firmware/3.0/devices/zero3s/release/z3-zero3s-3.0.6+20261229.tar.gz",
+  "release_url": "https://github.com/snailll2/zero3-firmware/releases/download/v3.0.6-20261229/z3-zero3s-3.0.6+20261229.tar.gz",
   "installer": "installer-zero3s.sh",
   "install_script": "install-zero3-release.sh"
 }

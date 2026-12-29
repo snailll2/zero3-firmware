@@ -10,7 +10,11 @@ case "${1:-}" in --check) CHECK=1;; '') ;; *) echo 'Usage: sh installer.sh [--ch
 DIR=${Z3_BOOTSTRAP_DIR:-/data/zero3/staging/installer}
 mkdir -p "$DIR/devices/zero3/release"
 cd "$DIR"
-cleanup_download() { rm -f devices/zero3/install.sh.part devices/zero3/release/nx5gui_latest.tar.gz.part devices/zero3/release/nx5gui_latest.tar.gz; }
+PKG=''
+cleanup_download() {
+    rm -f devices/zero3/install.sh.part devices/zero3/release/*.part
+    [ -z "$PKG" ] || rm -f "devices/zero3/release/$PKG"
+}
 trap cleanup_download EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
@@ -72,6 +76,11 @@ fetch_verified() {
                 echo "[+] Current installer downloaded"
                 return 0
             fi
+        elif [ "$expected" = skip ] && [ -s "$dest.part" ]; then
+            # 信封负载的 sha256 在 install.sh 解包后按内置摘要校验;这里只要求非空
+            mv -f "$dest.part" "$dest"
+            echo "[+] Downloaded $rel"
+            return 0
         elif [ -s "$dest.part" ] && printf '%s  %s\n' "$expected" "$dest.part" | sha256sum -c -; then
             mv -f "$dest.part" "$dest"
             echo "[+] Verified $rel"
@@ -87,13 +96,14 @@ fetch_verified devices/zero3/install.sh devices/zero3/install.sh
 EXPECTED=$(sed -n "s/^expected='\([0-9a-f]*\)'$/\1/p" devices/zero3/install.sh)
 VER=$(sed -n "s/^ver='\([^']*\)'$/\1/p" devices/zero3/install.sh)
 echo "[*] Zero3 NX5 ${VER:-release}"
-fetch_verified devices/zero3/release/nx5gui_latest.tar.gz devices/zero3/release/nx5gui_latest.tar.gz "$EXPECTED"
+PKG="z3-zero3-${VER:-}.signed.tar.gz"
+fetch_verified "devices/zero3/release/$PKG" "devices/zero3/release/$PKG" skip
 if [ "$CHECK" = 1 ]; then
     sh devices/zero3/install.sh --check
     echo '[+] Check complete; no installation or reboot performed.'
     exit 0
 fi
 sh devices/zero3/install.sh
-rm -f devices/zero3/release/nx5gui_latest.tar.gz
+rm -f "devices/zero3/release/$PKG"
 sync
 reboot

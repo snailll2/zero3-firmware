@@ -1,22 +1,22 @@
 {
   "device": "z6",
-  "version": "3.0.5+20261229",
+  "version": "3.0.6+20261229",
   "release_date": "2026-12-29",
-  "release_tag": "v3.0.5-20261229",
+  "release_tag": "v3.0.6-20261229",
   "notes": [
-    "Zero3 3.0 全平台发布",
-    "发布仓按设备分目录 devices/<platform>",
-    "NX5 安装包与离线升级包",
-    "Z6 / Moore 4c / Android 720 同步更新"
+    "NX5 安装包/离线包内置 uninstall.sh 卸载脚本",
+    "插件商店按设备目录发布 packages/<platform> 并更新 catalog",
+    "core 设置加载容错（插件设置异常不再影响核心启动）",
+    "Web 工作台更新（商店多代理/按设备更新提示）"
   ],
-  "file": "z3-z6-mtd4-3.0.5+20261229.img",
+  "file": "z3-z6-mtd4-3.0.6+20261229.img",
   "size": 10485760,
-  "sha256": "b97f8415b46f8dd46dc695447050902aba3400c93d45cc7b2c4ef3a1fb288919",
-  "sha256_file": "z3-z6-mtd4-3.0.5+20261229.img.sha256",
-  "url": "https://raw.githubusercontent.com/snailll2/zero3-firmware/3.0/devices/z6/release/z3-z6-mtd4-3.0.5+20261229.img",
-  "release_url": "https://github.com/snailll2/zero3-firmware/releases/download/v3.0.5-20261229/z3-z6-mtd4-3.0.5+20261229.img",
-  "tar": "z3-z6-3.0.5+20261229.tar.gz",
-  "tar_sha256": "03e190188e15c02bb0df988662b091d8221565a67d042da98cb98e3905b041b6",
+  "sha256": "c0bc70756cd283b107170d1a920bfd433a992265fc92d07d7a1679fb0b9b58ee",
+  "sha256_file": "z3-z6-mtd4-3.0.6+20261229.img.sha256",
+  "url": "https://raw.githubusercontent.com/snailll2/zero3-firmware/3.0/devices/z6/release/z3-z6-mtd4-3.0.6+20261229.img",
+  "release_url": "https://github.com/snailll2/zero3-firmware/releases/download/v3.0.6-20261229/z3-z6-mtd4-3.0.6+20261229.img",
+  "tar": "z3-z6-3.0.6+20261229.tar.gz",
+  "tar_sha256": "7ad3ce614c87caa6f114c35f56eeb4a4368d984a8d05766f6dcf22e8ec93c937",
   "installer": "installer-z6.sh",
   "update_script": "z6-update.sh"
 }

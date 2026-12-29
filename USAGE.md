@@ -1,7 +1,8 @@
 # Zero3 3.0 安装与升级
 
 本仓库 `3.0` 分支按设备平台分为 `devices/<platform>/` 目录，每个目录含本设备脚本与
-`version.json`；根目录 `version.json` 为汇总索引。
+版本清单（`devices/zero3/` 的清单在 `release/version.json`，其余设备在目录根
+`version.json`；每台设备只有一份）；根目录 `version.json` 为汇总索引。
 
 ## Zero3 / NX5（`devices/zero3/`）
 
@@ -39,8 +40,23 @@ reboot
 
 ### 在线升级
 
-3.0 固件从 `3.0` 分支 `devices/zero3/release/version.json` 与
-`devices/zero3/release/nx5gui_latest.tar.gz` 检查并下载升级；2.0 设备继续使用 `main` 分支通道。
+3.0 固件从 `3.0` 分支 `devices/zero3/release/version.json` 与它 `file` 字段指向的
+签名升级包（`devices/zero3/release/z3-zero3-<ver>.signed.tar.gz`）检查并下载升级；
+2.0 设备继续使用 `main` 分支通道。
+
+### 卸载（恢复原 2.0）
+
+安装 ZIP 内与 `devices/zero3/` 都带 `uninstall.sh`（`--check` 只检查）：
+
+```sh
+sh uninstall.sh --check
+sh uninstall.sh          # 恢复安装前备份的 2.0 启动钩子并移除 /data/zero3
+reboot                   # 或 --reboot 自动重启
+```
+
+卸载依据首次安装时生成的 `/data/zero3-backup.*/`（含原 `bin/start_app.sh` 等被替换文件
+和新增文件清单）：恢复原有文件、删除 Zero3 新增的文件与 `/data/zero3` 整树。若设备没有
+安装备份（例如非 `install.sh` 安装的机器），脚本会报错并保持不动。
 
 ## Zero3S（`devices/zero3s/`）
 
@@ -90,16 +106,34 @@ sh devices/android720/installer-android720.sh
 
 ## 版本清单
 
+每个设备只有一份 `version.json`（不再在设备目录根和 `release/` 各复制一份）：
+
 - 根 `version.json`：`version`、`release_date`、`release_tag`、`notes`、`devices`
   （各设备目录及其 `version.json` 路径）与 `sdk` 索引地址。
-- `devices/zero3/version.json` 与 `devices/zero3/release/version.json`：保留 2.0/3.0 OTA
-  所需 `version/release_date/file/size/md5/sig/notes`，并附 `install`/`offline` 资产信息。
-- `devices/<platform>/version.json`：各平台的 Release 资产文件名、大小、SHA256、下载 URL
-  与配套脚本名。
+- `devices/zero3/release/version.json`：2.0/3.0 设备内 OTA 固定读取此路径；保留
+  `version/release_date/file/size/md5/sig/notes`（`file` 为裸文件名），并附
+  `install`/`offline` 资产信息。
+- `devices/<platform>/version.json`（zero3s / z6 / moore4c / android720）：对应设备的
+  一键在线安装脚本读取此路径，含更新包文件名、大小、SHA256、下载 URL 与配套脚本名。
+
+## 一键在线安装脚本（各设备）
+
+| 设备 | 脚本（`devices/<platform>/`） | 运行位置 |
+| --- | --- | --- |
+| Zero3 / NX5 | `installer.sh` | 设备上（telnet/串口 shell） |
+| Zero3S | `installer-zero3s.sh` | 设备上 |
+| Z6 | `installer-z6.sh` | 主机（adb 连接设备） |
+| Moore 4c | `installer-moore4c.sh` | 设备上 |
+| Android 720 | `installer-android720.sh` | 主机（adb） |
+
+均支持 `--check`；更新包默认从 `3.0` 分支 `devices/<platform>/release/` 读取，失败回退
+GitHub Release 资产。
 
 ## 回退与安全
 
 - 升级前导出配置并保留上一版安装包；保持供电稳定。
-- NX5 安装器在失败时自动执行本次备份回滚；也可手动执行
-  `sh /data/zero3-backup.实际编号/rollback.sh` 后重启。
+- NX5 安装包内含 `uninstall.sh`（同 `devices/zero3/uninstall.sh`）：恢复首次安装备份里的
+  原 2.0 启动钩子并删除 Zero3；回退到上一版本用 `/data/zero3-backup.实际编号/rollback.sh`
+  （安装失败时自动回滚），临时回原厂界面用系统设置「立即切换」。
+- Zero3S 的 `install-zero3-release.sh --rollback [--backup PATH]` 可回退运行时镜像。
 - Z6 设备侧刷写失败自动回滚原 `/res` 镜像；Moore 4c 安装不触碰原启动器。

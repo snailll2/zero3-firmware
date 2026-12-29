@@ -1,31 +1,30 @@
 {
-  "version": "3.0.5+20261229",
+  "version": "3.0.6+20261229",
   "release_date": "2026-12-29",
-  "file": "release/nx5gui_latest.tar.gz",
-  "size": 23915380,
-  "md5": "7a80ab15a0b9515e13d154cf3d21db9a",
-  "sig": "d262c466a24fe8a08d7de2a445afcb30ec851906d175005feeb10b34f9332319453593a0d4a04b6f5d5e7281f4f4417582d2fd06ddfa2e1c5adb7d4c983cb603",
+  "file": "z3-zero3-3.0.6+20261229.signed.tar.gz",
+  "size": 23546437,
+  "md5": "5193748bd5c5d03dde3646a4acf51e48",
+  "sig": "3f37b0c28c502c4c6e7eb72b05440febb033592286a1a29dc5f928e294fcb3c9e4729e7a4f77f028a77d9cdb767376ff68442b798455816d5a313f43ff8f9d0a",
   "notes": [
-    "Zero3 3.0 全平台发布",
-    "发布仓按设备分目录 devices/<platform>",
-    "NX5 安装包与离线升级包",
-    "Z6 / Moore 4c / Android 720 同步更新"
+    "安装包内置 uninstall.sh 卸载脚本",
+    "插件商店按设备提交 packages/<platform>",
+    "Web 工作台更新（多代理/按设备插件更新提示）",
+    "core 设置加载容错"
   ],
-  "release_tag": "v3.0.5-20261229",
+  "release_tag": "v3.0.6-20261229",
   "device": "zero3",
   "install": {
-    "file": "z3-zero3-3.0.5+20261229-install.zip",
-    "size": 23925648,
-    "sha256": "01673861c9668508fab5a15c8b5587f17b2679ad04c272558169734face5b754"
+    "file": "z3-zero3-3.0.6+20261229-install.zip",
+    "size": 23435484,
+    "sha256": "806019da908251a7cc25a0f205ea672a8175e8159516aee8794a6e6e94eaa663"
   },
   "offline": {
-    "file": "z3-zero3-3.0.5+20261229.signed.tar.gz",
-    "size": 23791497,
-    "sha256": "a18933ec94cef4f006fc9cbc3413721e5df4840a0e28f84ae4a23637f5ce9a33"
+    "file": "z3-zero3-3.0.6+20261229.signed.tar.gz",
+    "size": 23421705,
+    "sha256": "c35aa728dbc2dd9968e7c0a93f66273de40cd7ff8af04ffbc9a8d535179335ab"
   },
   "installer": "installer.sh",
-  "bootstrap": "bootstrap.sh",
   "install_script": "install.sh",
-  "payload": "release/nx5gui_latest.tar.gz",
-  "version_manifest": "release/version.json"
+  "uninstall": "uninstall.sh",
+  "package": "release/z3-zero3-3.0.6+20261229.signed.tar.gz"
 }

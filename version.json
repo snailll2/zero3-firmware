@@ -1,57 +1,56 @@
 {
-  "version": "3.0.5+20261229",
+  "version": "3.0.6+20261229",
   "release_date": "2026-12-29",
-  "release_tag": "v3.0.5-20261229",
+  "release_tag": "v3.0.6-20261229",
   "notes": [
-    "Zero3 3.0 全平台发布",
-    "发布仓按设备分目录 devices/<platform>",
-    "NX5 安装包与离线升级包",
-    "Z6 / Moore 4c / Android 720 同步更新"
+    "NX5 安装包/离线包内置 uninstall.sh 卸载脚本",
+    "插件商店按设备目录发布 packages/<platform> 并更新 catalog",
+    "core 设置加载容错（插件设置异常不再影响核心启动）",
+    "Web 工作台更新（商店多代理/按设备更新提示）"
   ],
   "devices": {
     "zero3": {
       "dir": "devices/zero3",
-      "version": "devices/zero3/version.json",
-      "file": "z3-zero3-3.0.5+20261229-install.zip",
-      "size": 23925648,
-      "sha256": "01673861c9668508fab5a15c8b5587f17b2679ad04c272558169734face5b754",
-      "offline": "z3-zero3-3.0.5+20261229.signed.tar.gz",
-      "offline_sha256": "a18933ec94cef4f006fc9cbc3413721e5df4840a0e28f84ae4a23637f5ce9a33"
+      "version": "devices/zero3/release/version.json",
+      "file": "z3-zero3-3.0.6+20261229-install.zip",
+      "size": 23435484,
+      "sha256": "806019da908251a7cc25a0f205ea672a8175e8159516aee8794a6e6e94eaa663",
+      "offline": "z3-zero3-3.0.6+20261229.signed.tar.gz",
+      "offline_sha256": "c35aa728dbc2dd9968e7c0a93f66273de40cd7ff8af04ffbc9a8d535179335ab"
     },
     "zero3s": {
       "dir": "devices/zero3s",
       "version": "devices/zero3s/version.json",
-      "file": "z3-zero3s-3.0.5+20261229.tar.gz",
-      "size": 6637573,
-      "sha256": "b662c55879c120729ffc1436edd0c005e0828870484c04c54128b13f06cef8eb"
+      "file": "z3-zero3s-3.0.6+20261229.tar.gz",
+      "size": 6640717,
+      "sha256": "9256eb946a50d15ac945c6c2aabe7b36afce48f3728e2cd336d588940a15c232"
     },
     "z6": {
       "dir": "devices/z6",
       "version": "devices/z6/version.json",
-      "file": "z3-z6-mtd4-3.0.5+20261229.img",
+      "file": "z3-z6-mtd4-3.0.6+20261229.img",
       "size": 10485760,
-      "sha256": "b97f8415b46f8dd46dc695447050902aba3400c93d45cc7b2c4ef3a1fb288919"
+      "sha256": "c0bc70756cd283b107170d1a920bfd433a992265fc92d07d7a1679fb0b9b58ee"
     },
     "moore4c": {
       "dir": "devices/moore4c",
       "version": "devices/moore4c/version.json",
-      "file": "z3-moore4c-3.0.5+20261229.tar.gz",
-      "size": 7455440,
-      "sha256": "a5d8fcbdfbf9d813365f2dcd9e96d5d5344db6f44c102ecb6d7851f526de8b3c"
+      "file": "z3-moore4c-3.0.6+20261229.tar.gz",
+      "size": 7455462,
+      "sha256": "8af7ebc13b878b58e0c9b241863cd806b2715c6c2bd1df02adfde18f436abf88"
     },
     "android720": {
       "dir": "devices/android720",
       "version": "devices/android720/version.json",
-      "file": "z3-android720-3.0.5+20261229.apk",
-      "size": 69104516,
-      "sha256": "4d04d986eb9fdc682814aa5fbfaba6840d4b7e0a00a4ed51d7adc583e3e6488b"
+      "file": "z3-android720-3.0.6+20261229.apk",
+      "size": 69137284,
+      "sha256": "c34c03dfe5727ca5543278560891913ae68ea82eeeecccb55204103d410bb1e5"
     }
   },
   "plugins": {
     "repo": "snailll2/zero3-plugins",
-    "release_tag": "v3.0.5-20261229",
-    "url": "https://github.com/snailll2/zero3-plugins/releases/tag/v3.0.5-20261229",
-    "count": 24
+    "catalog": "https://raw.githubusercontent.com/snailll2/zero3-plugins/main/catalog.json",
+    "count": 46
   },
   "sdk": {
     "repo": "snailll2/zero3-plugins",

@@ -6,10 +6,11 @@ here=$(CDPATH= cd "$(dirname "$0")" && pwd)
 root=/data
 check=0
 fixture=0
-ver='3.0.5+20261229'
-archive="$here/release/nx5gui_latest.tar.gz"
-expected='f311a2c28593e20d5a65cb1d59ba5c168a705c860851615c737974cf4993558d'
+ver='3.0.6+20261229'
+archive="$here/release/z3-zero3-$ver.signed.tar.gz"
+expected='49f3ec95d7a690ea8803e392f0b323250d4945e861f81495225836a6a9314012'
 work=
+unwrap=
 backup=
 active=0
 ota=0
@@ -45,6 +46,7 @@ cleanup() {
     fi
     if [ "$rc" != 0 ]; then report failed FAILED 0 'Zero3 installation failed; inspect upgrade log' || :; fi
     [ -z "$work" ] || rm -rf "$work"
+    [ -z "$unwrap" ] || rm -f "$unwrap"
     exit "$rc"
 }
 trap cleanup EXIT
@@ -59,6 +61,12 @@ fi
 if [ "$ota" = 1 ]; then
     [ "$(md5sum "$archive" | cut -d' ' -f1)" = "${NX5_OTA_MD5:?}" ] || fail 'OTA payload mismatch'
 else
+    # 统一升级包=签名信封(payload.tar.gz+version.json):解出负载后再按其 sha256 校验
+    if tar -tzf "$archive" 2>/dev/null | grep -qx 'payload.tar.gz'; then
+        unwrap=$(mktemp "$(dirname "$archive")/.payload.XXXXXX")
+        tar -xOzf "$archive" payload.tar.gz >"$unwrap" || fail 'Update envelope unwrapping failed'
+        archive=$unwrap
+    fi
     [ "$(sha256sum "$archive" | cut -d' ' -f1)" = "$expected" ] || fail 'Payload mismatch'
 fi
 [ ! -e "$root/zero3/test/direct-pending" ] || fail 'Wait for the active boot to finish'
