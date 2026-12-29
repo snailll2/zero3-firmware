@@ -10,10 +10,14 @@
 | 目录 | 设备 | 主要产物 |
 | --- | --- | --- |
 | [`devices/zero3/`](devices/zero3/) | Zero3 / NX5 1024×600（Linkdora） | `installer.sh`、`install.sh`、`release/nx5gui_latest.tar.gz`、`version.json` |
-| [`devices/zero3s/`](devices/zero3s/) | Zero3S | `installer-zero3s.sh`、`install-zero3-release.sh`、`version.json` |
-| [`devices/z6/`](devices/z6/) | Z6 | `installer-z6.sh`、`z6-update.sh`、`version.json` |
-| [`devices/moore4c/`](devices/moore4c/) | Moore 4c | `installer-moore4c.sh`、`install-inactive.sh`、`version.json` |
-| [`devices/android720/`](devices/android720/) | Android 720 | `installer-android720.sh`、`version.json` |
+| [`devices/zero3s/`](devices/zero3s/) | Zero3S | `installer-zero3s.sh`、`install-zero3-release.sh`、`release/`（固件包 + sha256 + version.json） |
+| [`devices/z6/`](devices/z6/) | Z6 | `installer-z6.sh`、`z6-update.sh`、`release/`（mtd4 镜像 + sha256 + version.json） |
+| [`devices/moore4c/`](devices/moore4c/) | Moore 4c | `installer-moore4c.sh`、`install-inactive.sh`、`release/`（固件包 + sha256 + version.json） |
+| [`devices/android720/`](devices/android720/) | Android 720 | `installer-android720.sh`、`release/`（APK + sha256 + version.json） |
+
+每台设备的 `release/` 子目录都放着本板的更新包与 `version.json`：安装/升级脚本优先从
+分支 raw 读取，GitHub Release 资产只作为下载页与回退源。插件 `.z3pkg` 不在本仓
+（见 `snailll2/zero3-plugins` 的同名 Release）。
 
 根目录 `version.json` 汇总当前版本信息与各设备目录/版本文件入口；详细步骤见
 [USAGE.md](USAGE.md)。

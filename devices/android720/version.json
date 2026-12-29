@@ -11,8 +11,9 @@
   ],
   "file": "zero3-android720-3.0.5+20261229.apk",
   "size": 69104516,
-  "sha256": "5a01875d4d7152faa242b0574faf11f37bdffbe7104c289008c1c2c56b28980e",
+  "sha256": "74841920866a3dae583c929d7381e614817efc82e410b3d356f7d40157d7973b",
   "sha256_file": "zero3-android720-3.0.5+20261229.apk.sha256",
-  "url": "https://github.com/snailll2/zero3-firmware/releases/download/v3.0.5-20261229/zero3-android720-3.0.5+20261229.apk",
+  "url": "https://raw.githubusercontent.com/snailll2/zero3-firmware/3.0/devices/android720/release/zero3-android720-3.0.5+20261229.apk",
+  "release_url": "https://github.com/snailll2/zero3-firmware/releases/download/v3.0.5-20261229/zero3-android720-3.0.5+20261229.apk",
   "installer": "installer-android720.sh"
 }

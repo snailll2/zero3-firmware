@@ -45,9 +45,13 @@ TAG="v$(printf '%s' "$VER" | tr '+' '-')"
 echo "[*] Zero3 Android720 $VER ($FILE)"
 [ "$CHECK" = 1 ] && { echo '[+] Check complete; no installation performed.'; exit 0; }
 BASE="${Z3_RELEASE_BASE:-https://github.com/$G/releases/download}"
-curl -fsSL --connect-timeout 5 --max-time 300 "$BASE/$TAG/$FILE" -o "$TMP/$FILE" \
+# APK 优先取分支 devices/android720/release/(不依赖 GitHub Release),失败再走 Release 资产。
+RAW="https://raw.githubusercontent.com/$G/$REF/devices/android720/release"
+curl -fsSL --connect-timeout 5 --max-time 300 "$RAW/$FILE" -o "$TMP/$FILE" \
+    || curl -fsSL --connect-timeout 5 --max-time 300 "$BASE/$TAG/$FILE" -o "$TMP/$FILE" \
     || { echo 'APK download failed' >&2; exit 5; }
-curl -fsSL --connect-timeout 5 --max-time 60 "$BASE/$TAG/$FILE.sha256" -o "$TMP/$FILE.sha256" \
+curl -fsSL --connect-timeout 5 --max-time 60 "$RAW/$FILE.sha256" -o "$TMP/$FILE.sha256" \
+    || curl -fsSL --connect-timeout 5 --max-time 60 "$BASE/$TAG/$FILE.sha256" -o "$TMP/$FILE.sha256" \
     || { echo 'APK checksum download failed' >&2; exit 5; }
 WANT=$(awk '{print $1}' "$TMP/$FILE.sha256")
 GOT=$(sha256sum "$TMP/$FILE" | awk '{print $1}')

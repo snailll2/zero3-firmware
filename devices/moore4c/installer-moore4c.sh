@@ -35,8 +35,10 @@ if [ "$CHECK" = 1 ]; then
     echo "[+] Check complete; no installation performed."
     exit 0
 fi
-fetch "$BASE/$TAG/$FILE" "$TMP/$FILE"
-fetch "$BASE/$TAG/$FILE.sha256" "$TMP/$FILE.sha256"
+# 固件包优先取分支 devices/moore4c/release/(不依赖 GitHub Release),失败再走 Release 资产。
+RAW="https://raw.githubusercontent.com/$G/$REF/devices/moore4c/release"
+fetch "$RAW/$FILE" "$TMP/$FILE" || fetch "$BASE/$TAG/$FILE" "$TMP/$FILE"
+fetch "$RAW/$FILE.sha256" "$TMP/$FILE.sha256" || fetch "$BASE/$TAG/$FILE.sha256" "$TMP/$FILE.sha256"
 WANT=$(awk '{print $1}' "$TMP/$FILE.sha256")
 GOT=$(sha256sum "$TMP/$FILE" | awk '{print $1}')
 [ "$GOT" = "$WANT" ] || { echo 'SHA256 mismatch; abort.'; exit 5; }

@@ -155,12 +155,27 @@ for a in json.load(sys.stdin).get("assets", []):
 ' 2>/dev/null || true)
     fi
     name=$(printf '%s\n' "$assets" | grep -E "^${ASSET_PREFIX}.*${ASSET_SUFFIX}\$" | head -1 || true)
+    if [ -z "$name" ]; then
+        # Release 不可用时的回退: 读 3.0 分支 devices/z6/version.json 的 file 字段。
+        name=$(curl_gh -fsSL --connect-timeout 10 \
+            "https://raw.githubusercontent.com/$REPO/3.0/devices/z6/version.json" 2>/dev/null \
+            | python3 -c 'import json,sys; print(json.load(sys.stdin).get("file",""))' 2>/dev/null || true)
+    fi
     [ -n "$name" ] || return 1
     printf '%s\n' "$name"
 }
 
 download_asset() {  # download_asset TAG NAME DIR
     local tag="$1" name="$2" dir="$3"
+    # 分支 devices/z6/release/ 优先(不依赖 GitHub Release),失败再走 Release 资产。
+    if curl_gh -fL --connect-timeout 10 --max-time 900 \
+        -o "$dir/$name" "https://raw.githubusercontent.com/$REPO/3.0/devices/z6/release/$name" 2>/dev/null \
+        && [ -s "$dir/$name" ]; then
+        curl_gh -fL --max-time 60 -o "$dir/$name.sha256" \
+            "https://raw.githubusercontent.com/$REPO/3.0/devices/z6/release/$name.sha256" 2>/dev/null || true
+        return 0
+    fi
+    rm -f "$dir/$name"
     if have_gh; then
         gh release download "$tag" -R "$REPO" -p "$name" -p "$name.sha256" -D "$dir" --clobber 2>/dev/null \
             || gh release download "$tag" -R "$REPO" -p "$name" -D "$dir" --clobber

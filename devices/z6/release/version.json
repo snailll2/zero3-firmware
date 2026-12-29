@@ -1,0 +1,22 @@
+{
+  "device": "z6",
+  "version": "3.0.5+20261229",
+  "release_date": "2026-12-29",
+  "release_tag": "v3.0.5-20261229",
+  "notes": [
+    "Zero3 3.0 全平台发布",
+    "发布仓按设备分目录 devices/<platform>",
+    "NX5 安装包与离线升级包",
+    "Z6 / Moore 4c / Android 720 同步更新"
+  ],
+  "file": "zero3-z6-mtd4-3.0.5+20261229.img",
+  "size": 10485760,
+  "sha256": "70293c3acb6c7f283e180ec35a8fd1174f0b9d00f4c35a8269027cbead775d81",
+  "sha256_file": "zero3-z6-mtd4-3.0.5+20261229.img.sha256",
+  "url": "https://raw.githubusercontent.com/snailll2/zero3-firmware/3.0/devices/z6/release/zero3-z6-mtd4-3.0.5+20261229.img",
+  "release_url": "https://github.com/snailll2/zero3-firmware/releases/download/v3.0.5-20261229/zero3-z6-mtd4-3.0.5+20261229.img",
+  "tar": "zero3-z6-3.0.5+20261229.tar.gz",
+  "tar_sha256": "03e190188e15c02bb0df988662b091d8221565a67d042da98cb98e3905b041b6",
+  "installer": "installer-z6.sh",
+  "update_script": "z6-update.sh"
+}
