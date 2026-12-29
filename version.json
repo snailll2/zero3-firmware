@@ -13,10 +13,10 @@
       "dir": "devices/zero3",
       "version": "devices/zero3/version.json",
       "file": "Zero3-NX5-3.0.5+20261229-install.zip",
-      "size": 23925474,
-      "sha256": "e41bb08d342ee757dc278e87cd2caacf78a9e997f694f7110a18119090820a11",
+      "size": 23925624,
+      "sha256": "4109502fc1a1766923e26236bd790a07f96745a0605ef9ebb377f95dbf0a35ab",
       "offline": "Zero3-NX5-3.0.5+20261229.signed.tar.gz",
-      "offline_sha256": "720835ab810416d244657ac84b16f1d37921ea74d49a25eb02a751d6733c477f"
+      "offline_sha256": "781a5bbfc573d1fdbe08a82f61d61ef8b561a6f9eed10f3b2d0aa83e9a32750f"
     },
     "zero3s": {
       "dir": "devices/zero3s",
@@ -30,7 +30,7 @@
       "version": "devices/z6/version.json",
       "file": "zero3-z6-mtd4-3.0.5+20261229.img",
       "size": 10485760,
-      "sha256": "da95b71e2a4095b28eea0e600e4800611dd33f999dc8dffa38e6f2fe7afe07be"
+      "sha256": "1ec76f6afec5b070d0c567c052d3769978b2ecac479f1d77950f96f1c4ad22fe"
     },
     "moore4c": {
       "dir": "devices/moore4c",
@@ -44,35 +44,15 @@
       "version": "devices/android720/version.json",
       "file": "zero3-android720-3.0.5+20261229.apk",
       "size": 69104516,
-      "sha256": "1a0a8944d54db567a1e8924f9582a3e189695e6724fef425f8d453400c5056b0"
+      "sha256": "5a01875d4d7152faa242b0574faf11f37bdffbe7104c289008c1c2c56b28980e"
     }
   },
-  "plugin_packages": [
-    "aciga.z3pkg",
-    "aciga_calllift.z3pkg",
-    "aciga_sip.z3pkg",
-    "ai-plan-data.z3pkg",
-    "ai-plan-ui.z3pkg",
-    "ble.z3pkg",
-    "camera.z3pkg",
-    "demo-entities.z3pkg",
-    "entity-ui-ring.z3pkg",
-    "entity-ui.z3pkg",
-    "file-manager.z3pkg",
-    "homeassistant.z3pkg",
-    "intercom.z3pkg",
-    "mijia.z3pkg",
-    "monitoring-dashboard-ui.z3pkg",
-    "mqtt-entities.z3pkg",
-    "physical-keys.z3pkg",
-    "scene-3d-ui.z3pkg",
-    "shell-command.z3pkg",
-    "udp-command.z3pkg",
-    "weather.z3pkg",
-    "web-terminal.z3pkg",
-    "xiaozhi.z3pkg",
-    "zigbee.z3pkg"
-  ],
+  "plugins": {
+    "repo": "snailll2/zero3-plugins",
+    "release_tag": "v3.0.5-20261229",
+    "url": "https://github.com/snailll2/zero3-plugins/releases/tag/v3.0.5-20261229",
+    "count": 24
+  },
   "sdk": {
     "repo": "snailll2/zero3-plugins",
     "index": "https://raw.githubusercontent.com/snailll2/zero3-plugins/main/sdk/latest.json"
