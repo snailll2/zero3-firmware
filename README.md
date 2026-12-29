@@ -4,9 +4,9 @@
 
 适用于 **NX5 / Zero3 /Zero3S· 1024 × 600 触屏面板**。基于 LVGL 9.6 与 Linux，将 Home Assistant、米家、可编排桌面、场景和 Web 管理整合到一块屏幕中，日常运行无需连接电脑。
 
-当前正式版 **2.0.67** · 更新说明见 [本版记录](docs/releases/2.0.67.md)。
+当前正式版 **2.0.68** · 更新说明见 [本版记录](docs/releases/2.0.68.md)。
 
-[下载正式版](https://github.com/snailll2/zero3-firmware/releases/latest) · [2.0 使用手册](USAGE.md) · [版本与升级验证](https://github.com/snailll2/zero3-firmware/blob/main/docs/releases/2.0.67.md)
+[下载正式版](https://github.com/snailll2/zero3-firmware/releases/latest) · [2.0 使用手册](USAGE.md) · [版本与升级验证](https://github.com/snailll2/zero3-firmware/blob/main/docs/releases/2.0.68.md)
 
 ## 2.0 能做什么
 
@@ -46,8 +46,8 @@
 
 | 用途 | 文件与步骤 |
 | --- | --- |
-| 首次安装 / 完整重新部署 | 下载 `zero3-2.0.67-full-deploy.zip`，在电脑解压，将**整个目录**传入设备，按下方命令安装。 |
-| Web 离线升级 | 下载 `zero3-2.0.67.signed.tar.gz`，打开「配置备份与升级」选择文件，校验后执行升级。 |
+| 首次安装 / 完整重新部署 | 下载 `zero3-2.0.68-full-deploy.zip`，在电脑解压，将**整个目录**传入设备，按下方命令安装。 |
+| Web 离线升级 | 下载 `zero3-2.0.68.signed.tar.gz`，打开「配置备份与升级」选择文件，校验后执行升级。 |
 | 在线升级 | 支持新升级引擎的设备，在 Web「配置备份与升级」中检查更新 → 下载更新 → 立即升级。 |
 
 ### Telnet 一键安装（新机 / 重新部署）
@@ -127,16 +127,16 @@ reboot
 
 ```json
 {
-  "version": "2.0.67",
+  "version": "2.0.68",
   "file": "release/nx5gui_latest.tar.gz",
-  "size": 25419311,
-  "md5": "2c0f411462f094d4beb03e116bd0eb5c",
+  "size": 15379638,
+  "md5": "286a41437efa9b37de62f6123e4729a6",
   "sig": "<发布时生成的 Ed25519 签名，示例占位不可用于安装>",
   "notes": [
-    "NX5 与 R528 合并为同一个通用更新包:固件按设备树自动分流,一个包两块板都能装",
-    "设备型号更名:NX5 面板=zero3,R528 面板=zero3s(兼容旧名 zero3-nx5/zero3-r528)",
-    "NX5 安装不再落 R528 子树,安装空间门槛按本板子集计算",
-    "R528 在线/离线升级走统一安装分支(按需解包,峰值占用更低)"
+    "通用包去重:两块板共用同一个升级包,R528 与 NX5 同字节文件只存一份,解压 49.5→30.2MB",
+    "旧固件(≤2.0.65)升级空间门槛回到 42–58MB(2.0.67 曾因重复打包要求 62–78MB)",
+    "发布仓取消 r528/ 目录,R528 与 NX5 都从 release/ 检查升级",
+    "R528 2.0.65–2.0.67 面板需手动/离线装一次本版后并入 release/ 在线通道"
   ]
 }
 ```
