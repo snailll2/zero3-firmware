@@ -2,21 +2,21 @@
   "version": "3.0.7+20261230",
   "release_date": "2026-12-30",
   "file": "z3-zero3-3.0.7+20261230.signed.tar.gz",
-  "size": 19784528,
-  "md5": "92af40e398d0b3cfbc23c2035008fc02",
-  "sig": "6a753ccbe83843d868f37e1b4dfe99939a59c2896c0f028e93854896672f1679420fca424d866dec1e8f6b12f2fd18a5fe809a0ebcb7f1f5c9c5b28928382a0b",
+  "size": 17960500,
+  "md5": "af84353496753ebcb4574fc30574d793",
+  "sig": "04cad2a3f77f1764fe771bd9af676928e6e5d7c1f51d0c82d6f400fbac1b71dc63352e507cd68e974af8173ce2b18fbf7174e6afa079ec8ef1bff8f05a4f570d",
   "notes": [
     "米家账号并入 worker（移除平台侧 daemon 与助手，runtime/bin 瘦身 4MB）",
+    "web 二进制与 liblvgl.so 去重（symlink）",
     "NX5 安装包放宽屏幕批次指纹与原厂 broker 检查（2023.03 老固件可升级）",
-    "目录统一：nx5/bin 并入 zero3",
-    "启动链带入背光息屏修复与 boot-env 快照"
+    "目录统一：nx5/bin 并入 zero3"
   ],
   "release_tag": "v3.0.7-20261230",
   "device": "zero3",
   "offline": {
     "file": "z3-zero3-3.0.7+20261230.signed.tar.gz",
-    "size": 19672090,
-    "sha256": "dea62f926a475b45df382a604b567f3fd60b3c56aed1367ab6582933303a91ad"
+    "size": 17852434,
+    "sha256": "677fdc2fe61244b1429324f3b55e682272816a66ad2a038d4edc75322286dcb1"
   },
   "installer": "installer.sh",
   "install_script": "install.sh",
