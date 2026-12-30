@@ -1,30 +1,30 @@
 {
-  "version": "3.0.7+20261229",
-  "release_date": "2026-12-29",
-  "file": "z3-zero3-3.0.7+20261229.signed.tar.gz",
-  "size": 23549453,
-  "md5": "1f4650c3e295d0018a1067f1acb1a536",
-  "sig": "78b8cc0409c48610c6ff31ab9dafbc096f108eac8cf98846d93ed04ff2d72f509e94b8134638aea8d2ce377818d43820536204f61546e36f2a0c22f7f8802805",
+  "version": "3.0.7+20261230",
+  "release_date": "2026-12-30",
+  "file": "z3-zero3-3.0.7+20261230.signed.tar.gz",
+  "size": 23571580,
+  "md5": "8fdacd7ec4a82afa1a36091d21e81232",
+  "sig": "8562d3c0e3333dc4660241140e3ae5497faf7cace9e2a7f86d61225e804f5f47d3d1c9fe3a86cac8f6870f0f0eb985a31bbfe0596b066024a9980d1d71f7fd0f",
   "notes": [
-    "修复安装包插件布局（插件不再显示异常）",
-    "插件默认启用演示实体/Web终端/监控/文件管理，重启自动启动",
+    "NX5 安装包放宽屏幕批次指纹与原厂 broker 检查（2023.03 老固件/第二批屏可升级）",
+    "修复安装包插件布局与启动自动应用",
     "OTA 更新源与版本校验修复",
     "Android720 原生 UI 与高分辨率支持"
   ],
-  "release_tag": "v3.0.7-20261229",
+  "release_tag": "v3.0.7-20261230",
   "device": "zero3",
   "install": {
-    "file": "z3-zero3-3.0.7+20261229-install.zip",
-    "size": 23438420,
-    "sha256": "cf48ea6df4bcc6e6f6f6ff3d4fe491cc9221afb3fa647a1970a0a7249266a7d9"
+    "file": "z3-zero3-3.0.7+20261230-install.zip",
+    "size": 23460876,
+    "sha256": "43518971e48909350760efe29a8d8e0239500bc6a296ce5b311e4e3c5597551e"
   },
   "offline": {
-    "file": "z3-zero3-3.0.7+20261229.signed.tar.gz",
-    "size": 23424578,
-    "sha256": "a9e784a11d76e3f5eea99f6d53f20f17357af6086d3a6775f06b6b966ce30d83"
+    "file": "z3-zero3-3.0.7+20261230.signed.tar.gz",
+    "size": 23446519,
+    "sha256": "eb8ce73f45d727886142c2a5c272e64d1b717009aa3c43ec52b3b30b8b561ab2"
   },
   "installer": "installer.sh",
   "install_script": "install.sh",
   "uninstall": "uninstall.sh",
-  "package": "release/z3-zero3-3.0.7+20261229.signed.tar.gz"
+  "package": "release/z3-zero3-3.0.7+20261230.signed.tar.gz"
 }
