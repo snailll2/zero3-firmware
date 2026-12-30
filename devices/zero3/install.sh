@@ -6,9 +6,9 @@ here=$(CDPATH= cd "$(dirname "$0")" && pwd)
 root=/data
 check=0
 fixture=0
-ver='3.0.7+20261229'
+ver='3.0.7+20261230'
 archive="$here/release/z3-zero3-$ver.signed.tar.gz"
-expected='77681f54e63ccc4fc4100daccbb91a182d9d2e14cd2a489c7a4312b387ffd682'
+expected='3349e41b9c4d5da796d4163756db43d1ffe4a29f3d0ca307dec3ab7f81bd267f'
 work=
 unwrap=
 backup=
@@ -53,8 +53,19 @@ trap cleanup EXIT
 trap 'exit 1' INT TERM HUP
 if [ "$fixture" = 0 ]; then
     [ "$(id -u)" = 0 ] || fail 'Root required'
-    md5sum /system/ko/ioctrl.ko | grep -q '^432548a30f4bfca392c937b18d3b43da ' || fail 'Unsupported NX5 board'
-    for f in linkdora_broker aciga_devinfo; do test -x "/system/user/bin/$f" || fail "Missing $f"; done
+    # Board gate: the vendor kernel module must exist, any screen batch. The
+    # old per-batch md5 pin (432548a3… = vendor 4.4.1(12)) also blocked
+    # legitimately shipped second-batch panels (ioctrl.ko ae647381…); OTA
+    # upgrades only run from a working Zero3 install and the checks below
+    # already gate the hardware.
+    test -f /system/ko/ioctrl.ko || fail 'Unsupported NX5 board'
+    # Vendor brokers differ per firmware generation (2024.11 ships
+    # linkdora_broker + aciga_devinfo; 2023.03 only aciga_broker). The boot
+    # chain and the runtime tolerate missing brokers (they log and continue),
+    # so the installer only warns instead of failing the upgrade.
+    for f in linkdora_broker aciga_devinfo; do
+        test -x "/system/user/bin/$f" || echo "note: /system/user/bin/$f missing (older vendor build); continuing" >&2
+    done
     [ -c /dev/fb0 ] && [ -c /dev/vo ] || fail 'Missing display devices'
     case "$(cat /sys/class/graphics/fb0/virtual_size)" in 1024,600|1024,1200) ;; *) fail 'Unsupported panel' ;; esac
 fi

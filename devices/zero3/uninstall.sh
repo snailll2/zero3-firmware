@@ -25,7 +25,9 @@ while [ "$#" -gt 0 ]; do
 done
 if [ "$fixture" = 0 ]; then
     [ "$(id -u)" = 0 ] || fail 'Root required'
-    md5sum /system/ko/ioctrl.ko | grep -q '^432548a30f4bfca392c937b18d3b43da ' || fail 'Unsupported NX5 board'
+    # Board gate: the vendor kernel module must exist, any screen batch (the
+    # old 4.4.1(12) md5 pin blocked second-batch panels from reverting).
+    test -f /system/ko/ioctrl.ko || fail 'Unsupported NX5 board'
     [ -c /dev/fb0 ] && [ -c /dev/vo ] || fail 'Missing display devices'
 fi
 [ -d "$root" ] || fail "Missing root: $root"

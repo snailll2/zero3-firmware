@@ -2,9 +2,9 @@
   "version": "3.0.7+20261230",
   "release_date": "2026-12-30",
   "file": "z3-zero3-3.0.7+20261230.signed.tar.gz",
-  "size": 23571580,
-  "md5": "8fdacd7ec4a82afa1a36091d21e81232",
-  "sig": "8562d3c0e3333dc4660241140e3ae5497faf7cace9e2a7f86d61225e804f5f47d3d1c9fe3a86cac8f6870f0f0eb985a31bbfe0596b066024a9980d1d71f7fd0f",
+  "size": 23571560,
+  "md5": "32884dde95d6f57804baa0aebf4607c6",
+  "sig": "cf27312324925d4a2bcf6d9dad80a008fa07de569b065de41e0bf9f3dd86e495fde9656358bbe8a7282653d005f340ee26ae98629eee2c0a20ccb1acd808590e",
   "notes": [
     "NX5 安装包放宽屏幕批次指纹与原厂 broker 检查（2023.03 老固件/第二批屏可升级）",
     "修复安装包插件布局与启动自动应用",
@@ -15,13 +15,13 @@
   "device": "zero3",
   "install": {
     "file": "z3-zero3-3.0.7+20261230-install.zip",
-    "size": 23460876,
-    "sha256": "43518971e48909350760efe29a8d8e0239500bc6a296ce5b311e4e3c5597551e"
+    "size": 23460863,
+    "sha256": "4c21fa3ccbe6d0064c476c19f5cc560d1a1c4fdf8f50935491b1faf8b6ca1d80"
   },
   "offline": {
     "file": "z3-zero3-3.0.7+20261230.signed.tar.gz",
-    "size": 23446519,
-    "sha256": "eb8ce73f45d727886142c2a5c272e64d1b717009aa3c43ec52b3b30b8b561ab2"
+    "size": 23446402,
+    "sha256": "af9c746af7058007605e5cbbee119e345c0b92096a993763d2c0198f3c438174"
   },
   "installer": "installer.sh",
   "install_script": "install.sh",
