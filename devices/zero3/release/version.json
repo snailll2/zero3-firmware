@@ -2,21 +2,21 @@
   "version": "3.0.7+20261230",
   "release_date": "2026-12-30",
   "file": "z3-zero3-3.0.7+20261230.signed.tar.gz",
-  "size": 17960500,
-  "md5": "af84353496753ebcb4574fc30574d793",
-  "sig": "04cad2a3f77f1764fe771bd9af676928e6e5d7c1f51d0c82d6f400fbac1b71dc63352e507cd68e974af8173ce2b18fbf7174e6afa079ec8ef1bff8f05a4f570d",
+  "size": 19166450,
+  "md5": "a4def76f9d40e9c975f8d5026ad371ea",
+  "sig": "a6f5abcf32d66c425092b9828ab029d0adb1c0180c8ef5f68572458d31657d2c826e404bf4ef9d80a25341ebaa6bab365d03355878a0f4f30ac237d7870f6c01",
   "notes": [
-    "米家账号并入 worker（移除平台侧 daemon 与助手，runtime/bin 瘦身 4MB）",
-    "web 二进制与 liblvgl.so 去重（symlink）",
-    "NX5 安装包放宽屏幕批次指纹与原厂 broker 检查（2023.03 老固件可升级）",
-    "目录统一：nx5/bin 并入 zero3"
+    "退役 8082 legacy web,工作台迁移 80 端口（payload 剔除重复的 zero3-web 二进制）",
+    "米家账号并入 worker（移除平台侧 daemon 与助手）",
+    "web 二进制与 liblvgl.so 去重",
+    "NX5 安装包放宽屏幕批次指纹与原厂 broker 检查（2023.03 老固件可升级）"
   ],
   "release_tag": "v3.0.7-20261230",
   "device": "zero3",
   "offline": {
     "file": "z3-zero3-3.0.7+20261230.signed.tar.gz",
-    "size": 17852434,
-    "sha256": "677fdc2fe61244b1429324f3b55e682272816a66ad2a038d4edc75322286dcb1"
+    "size": 19057065,
+    "sha256": "b6a8dc0b1a9962a26d9d0364d0e6a3128a453be0d0c58cdc15673fe0aa98e03d"
   },
   "installer": "installer.sh",
   "install_script": "install.sh",

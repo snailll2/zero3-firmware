@@ -13,7 +13,7 @@
       "dir": "devices/zero3",
       "version": "devices/zero3/release/version.json",
       "offline": "z3-zero3-3.0.7+20261230.signed.tar.gz",
-      "offline_sha256": "677fdc2fe61244b1429324f3b55e682272816a66ad2a038d4edc75322286dcb1"
+      "offline_sha256": "b6a8dc0b1a9962a26d9d0364d0e6a3128a453be0d0c58cdc15673fe0aa98e03d"
     },
     "zero3s": {
       "dir": "devices/zero3s",
