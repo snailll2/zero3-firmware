@@ -2,11 +2,11 @@
   "version": "3.0.7+20261230",
   "release_date": "2026-12-30",
   "file": "z3-zero3-3.0.7+20261230.signed.tar.gz",
-  "size": 23572213,
-  "md5": "dc54139d3902649ff99d76eb0818c3ee",
-  "sig": "e619c57714f83bd2a662db850de25f2371c6c646c4290d3fb968bf450c38b11d85ccd38a57cc80021d6aee9972dcc5c836e02d4bf85456b0e4ca7272706c4d00",
+  "size": 21875687,
+  "md5": "f0659a3cfe8add75489302cdae7eaea4",
+  "sig": "3c28f995bcb43a581b9dfaf53d13dfb4e4ce5af668143921562f204d204736827e1fc54703b5655630d9c0c76a018d1e0d4ddfcc6fa44b0e7f5b80184c6b1b0f",
   "notes": [
-    "NX5 安装包放宽屏幕批次指纹与原厂 broker 检查（2023.03 老固件/第二批屏可升级）；目录统一：nx5/bin 并入 zero3（/data/bin 仅留 Sinit 入口壳）",
+    "NX5 安装包放宽屏幕批次指纹与原厂 broker 检查（2023.03 老固件/第二批屏可升级）；目录统一：nx5/bin 并入 zero3；原厂米家工具 strip 调试段（-5MB）",
     "修复安装包插件布局与启动自动应用",
     "OTA 更新源与版本校验修复",
     "Android720 原生 UI 与高分辨率支持"
@@ -15,8 +15,8 @@
   "device": "zero3",
   "offline": {
     "file": "z3-zero3-3.0.7+20261230.signed.tar.gz",
-    "size": 23447267,
-    "sha256": "103032a6542190267e71a9be2f79f9e717a3bb2344df279da0a5fd2e99b09145"
+    "size": 21763048,
+    "sha256": "1a045cf664fd322237ee0f088acf74241044e1fcd1ff30692e426979bc55a1ee"
   },
   "installer": "installer.sh",
   "install_script": "install.sh",
