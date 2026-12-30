@@ -12,9 +12,6 @@
     "zero3": {
       "dir": "devices/zero3",
       "version": "devices/zero3/release/version.json",
-      "file": "z3-zero3-3.0.7+20261230-install.zip",
-      "size": 23460100,
-      "sha256": "2aed3f5a84e5366d7aaccc53337af0246d7a3063d3eee1f61cc977e938dc8570",
       "offline": "z3-zero3-3.0.7+20261230.signed.tar.gz",
       "offline_sha256": "ae5f070b2f922d43c900a94cfe40fbbea3c3a887f5d8d1dcdf932e329fd6e996"
     },

@@ -13,11 +13,6 @@
   ],
   "release_tag": "v3.0.7-20261230",
   "device": "zero3",
-  "install": {
-    "file": "z3-zero3-3.0.7+20261230-install.zip",
-    "size": 23460863,
-    "sha256": "4c21fa3ccbe6d0064c476c19f5cc560d1a1c4fdf8f50935491b1faf8b6ca1d80"
-  },
   "offline": {
     "file": "z3-zero3-3.0.7+20261230.signed.tar.gz",
     "size": 23446402,
