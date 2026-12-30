@@ -8,7 +8,7 @@ check=0
 fixture=0
 ver='3.0.7+20261230'
 archive="$here/release/z3-zero3-$ver.signed.tar.gz"
-expected='3349e41b9c4d5da796d4163756db43d1ffe4a29f3d0ca307dec3ab7f81bd267f'
+expected='48d829ba4a5e3b661714c9b1bee547378e1e3d7bb018cdae74ec837c58c859c3'
 work=
 unwrap=
 backup=
@@ -150,6 +150,21 @@ for rel in zero3/test/direct-boot productionTest; do
         echo "$rel" >>"$work/list"
     fi
 done
+# Unified layout: everything lives under zero3/. The vendor Sinit keeps
+# launching /data/bin/start_app.sh and /data/bin/data_app.sh, so stage thin
+# entries here and let the backup loop below treat them like any other file:
+# start_app.sh execs the real hook from zero3/bin/, data_app.sh is the stock
+# vendor entry shipped in zero3/bin/.
+mkdir -p "$work/bin"
+{
+    echo '#!/bin/sh'
+    echo 'exec sh /data/zero3/bin/start_app.sh "$@"'
+} >"$work/bin/start_app.sh"
+cp "$work/zero3/bin/data_app.sh" "$work/bin/data_app.sh"
+chmod 755 "$work/bin/start_app.sh" "$work/bin/data_app.sh"
+for rel in bin/start_app.sh bin/data_app.sh; do
+    grep -qxF "$rel" "$work/list" 2>/dev/null || echo "$rel" >>"$work/list"
+done
 [ "$check" = 0 ] || { echo 'Preflight passed'; exit 0; }
 if [ -s "$work/list" ]; then
     backup=$(mktemp -d "$root/zero3-backup.XXXXXX")
@@ -182,6 +197,16 @@ ROLL
         echo "$rel" >>"$backup/changed"
         mv -f "$work/$rel" "$target"
     done <"$work/list"
+fi
+# Retire the old top-level tool trees an older install may have left behind:
+# the vendor helpers now live in /data/zero3/nx5/. Archive what was found
+# into the rollback backup, then remove the stale copies.
+if [ -n "$backup" ]; then
+    if [ -d "$root/nx5/bin" ] || [ -d "$root/nx5/scripts" ]; then
+        mkdir -p "$backup/nx5-migrated"
+        cp -a "$root/nx5/bin" "$root/nx5/scripts" "$backup/nx5-migrated/" 2>/dev/null || :
+        rm -rf "$root/nx5/bin" "$root/nx5/scripts"
+    fi
 fi
 sync
 report rebooting RUNNING 90 ''
