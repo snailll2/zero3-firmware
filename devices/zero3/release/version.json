@@ -2,21 +2,21 @@
   "version": "3.0.7+20261230",
   "release_date": "2026-12-30",
   "file": "z3-zero3-3.0.7+20261230.signed.tar.gz",
-  "size": 21875687,
-  "md5": "f0659a3cfe8add75489302cdae7eaea4",
-  "sig": "3c28f995bcb43a581b9dfaf53d13dfb4e4ce5af668143921562f204d204736827e1fc54703b5655630d9c0c76a018d1e0d4ddfcc6fa44b0e7f5b80184c6b1b0f",
+  "size": 19784528,
+  "md5": "92af40e398d0b3cfbc23c2035008fc02",
+  "sig": "6a753ccbe83843d868f37e1b4dfe99939a59c2896c0f028e93854896672f1679420fca424d866dec1e8f6b12f2fd18a5fe809a0ebcb7f1f5c9c5b28928382a0b",
   "notes": [
-    "NX5 安装包放宽屏幕批次指纹与原厂 broker 检查（2023.03 老固件/第二批屏可升级）；目录统一：nx5/bin 并入 zero3；原厂米家工具 strip 调试段（-5MB）",
-    "修复安装包插件布局与启动自动应用",
-    "OTA 更新源与版本校验修复",
-    "Android720 原生 UI 与高分辨率支持"
+    "米家账号并入 worker（移除平台侧 daemon 与助手，runtime/bin 瘦身 4MB）",
+    "NX5 安装包放宽屏幕批次指纹与原厂 broker 检查（2023.03 老固件可升级）",
+    "目录统一：nx5/bin 并入 zero3",
+    "启动链带入背光息屏修复与 boot-env 快照"
   ],
   "release_tag": "v3.0.7-20261230",
   "device": "zero3",
   "offline": {
     "file": "z3-zero3-3.0.7+20261230.signed.tar.gz",
-    "size": 21763048,
-    "sha256": "1a045cf664fd322237ee0f088acf74241044e1fcd1ff30692e426979bc55a1ee"
+    "size": 19672090,
+    "sha256": "dea62f926a475b45df382a604b567f3fd60b3c56aed1367ab6582933303a91ad"
   },
   "installer": "installer.sh",
   "install_script": "install.sh",
