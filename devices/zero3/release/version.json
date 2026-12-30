@@ -2,11 +2,11 @@
   "version": "3.0.7+20261230",
   "release_date": "2026-12-30",
   "file": "z3-zero3-3.0.7+20261230.signed.tar.gz",
-  "size": 19712180,
-  "md5": "be795e4088119c628be4c95886d2506a",
-  "sig": "85323f68c2051418c23fc8d4c4f3008d6629c69a747917603d8b09e5520d1311c2acaa6f6fbff4c12bb0fbe88a22284e66ae40c7e62bbbb58332c642e695930d",
+  "size": 19712242,
+  "md5": "bc9dee1155d658c9beb072796b0f8a46",
+  "sig": "2f068765c13b1531021e365dd328259a11f74a8965ed5b42d1e5dde0d9baecae2757882ff3400b002dd2ffe81bf5b98d788e31590b37057130e2924097a3e105",
   "notes": [
-    "工作台双端口监听 80+8080（Origin 策略覆盖裸 Host）",
+    "工作台双端口监听 8080+80（Origin 策略覆盖裸 Host）",
     "退役 8082 legacy web",
     "米家账号并入 worker",
     "web/liblvgl 去重"
@@ -15,8 +15,8 @@
   "device": "zero3",
   "offline": {
     "file": "z3-zero3-3.0.7+20261230.signed.tar.gz",
-    "size": 19604051,
-    "sha256": "47f5cc4f7b8f8aca7d9394856ceca34edb9a9a32fd50b7e8277ec3d5d6fea544"
+    "size": 19602360,
+    "sha256": "a10bad9f9d12060c7325a1d6d87632d32fb6bbc11403296ab0ed03969b690e1a"
   },
   "installer": "installer.sh",
   "install_script": "install.sh",
