@@ -2,9 +2,9 @@
   "version": "3.0.7+20261230",
   "release_date": "2026-12-30",
   "file": "z3-zero3-3.0.7+20261230.signed.tar.gz",
-  "size": 19712242,
-  "md5": "bc9dee1155d658c9beb072796b0f8a46",
-  "sig": "2f068765c13b1531021e365dd328259a11f74a8965ed5b42d1e5dde0d9baecae2757882ff3400b002dd2ffe81bf5b98d788e31590b37057130e2924097a3e105",
+  "size": 20215229,
+  "md5": "b9d6387385b64ecdb2181289a48ab6de",
+  "sig": "68754034b43aac495f8efe71887b9fe9730b3e6c219d9f7b3bebde86b7243c963362aae27549ae3f221120f12a5685279ca19d186bce64e1067355e93ccc2e0c",
   "notes": [
     "工作台双端口监听 8080+80（Origin 策略覆盖裸 Host）",
     "退役 8082 legacy web",
@@ -15,8 +15,8 @@
   "device": "zero3",
   "offline": {
     "file": "z3-zero3-3.0.7+20261230.signed.tar.gz",
-    "size": 19602360,
-    "sha256": "a10bad9f9d12060c7325a1d6d87632d32fb6bbc11403296ab0ed03969b690e1a"
+    "size": 20100291,
+    "sha256": "70390b5dc58e351c83290fd54a7171caf13a853b4a15206b185993677f0e5b00"
   },
   "installer": "installer.sh",
   "install_script": "install.sh",
