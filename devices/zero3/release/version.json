@@ -1,29 +1,30 @@
 {
-  "version": "3.0.13+20270101",
+  "version": "3.0.14+20270101",
   "release_date": "2027-01-01",
-  "file": "z3-zero3-3.0.13+20270101.signed.tar.gz",
-  "size": 15433074,
-  "md5": "91523b6bbe522b4c503070c498cce710",
-  "sig": "8e549a79a92d4ea5f3047f68e6f036496517a8fa3a517bcb3999ff4a81d9d9fa853c502d2f9fdfa1a15542e626928ef6fe50dc5c192b9fb7852f933c5cf8540e",
+  "file": "z3-zero3-3.0.14+20270101.signed.tar.gz",
+  "size": 15434191,
+  "md5": "dfded6ca137d3d23d38e0f958987c4d2",
+  "sig": "6ca557afebffbf41db4044dff326587e692b04ad52502d8204c5582318b1e3f511dab5c8fcb11a7e4117eb863231cc5d2f3d4e15e6064098f4200b96d49d9b00",
   "notes": [
-    "修复安装或卸载插件重启运行环境后屏幕持续黑屏的问题",
-    "恢复已保存的亮度并保留主动息屏状态",
-    "在线安装流式解包，降低内存峰值"
+    "保护旧版 NX5 软链接下的启动文件，保留老款面板的原厂初始化流程",
+    "兼容旧米家配置路径，保留现有凭证",
+    "补齐缺失的按键及命令配置，不预置命令",
+    "命令插件请配套升级 Shell 1.2.4、UDP 1.4.1"
   ],
-  "release_tag": "v3.0.13-20270101",
+  "release_tag": "v3.0.14-20270101",
   "device": "zero3",
   "install": {
-    "file": "z3-zero3-3.0.13+20270101-install.zip",
-    "size": 15347631,
-    "sha256": "94dbf47925ae010d28a6dd8fa29b86a37db726b7858e6c3c372ec2aafac0c1d3"
+    "file": "z3-zero3-3.0.14+20270101-install.zip",
+    "size": 15350615,
+    "sha256": "65625b13f6b86f368c8b205db3d67c4ae6f945168fa76bfe1140fa6be5425854"
   },
   "offline": {
-    "file": "z3-zero3-3.0.13+20270101.signed.tar.gz",
-    "size": 15330666,
-    "sha256": "e3a157155976f2bcbc08d992c22564ae50d000c12cafdef34d1dbdff3c8c959e"
+    "file": "z3-zero3-3.0.14+20270101.signed.tar.gz",
+    "size": 15331369,
+    "sha256": "2f05988e140bc6dc510a97e5d5d4b0a17f4eb24f8f0dfe340f27aacd93438de5"
   },
   "installer": "installer.sh",
   "install_script": "install.sh",
   "uninstall": "uninstall.sh",
-  "package": "release/z3-zero3-3.0.13+20270101.signed.tar.gz"
+  "package": "release/z3-zero3-3.0.14+20270101.signed.tar.gz"
 }

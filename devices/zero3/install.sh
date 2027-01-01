@@ -6,9 +6,9 @@ here=$(CDPATH= cd "$(dirname "$0")" && pwd)
 root=/data
 check=0
 fixture=0
-ver='3.0.13+20270101'
+ver='3.0.14+20270101'
 archive="$here/release/z3-zero3-$ver.signed.tar.gz"
-expected='1ffda2a415fe71a0ddc12d5dbebeb03514d921e5713c467e8ec9eb64dd6c8a65'
+expected='f2435a1d1b992a516196008ec80585bdbee76e2c1a81cff6c7e3ceb7b1886378'
 work=
 wrapped=0
 # Keep only the signed archive on tmpfs. Verify the complete inner stream
@@ -149,13 +149,55 @@ if [ -z "$old" ] || [ "$old" = 127.0.0.1 ]; then
     echo "$addr" >"$work/$ipfile"
     echo "$ipfile" >>"$work/list"
 fi
+# Old ACIGA panels rely on stock display initialization. Preserve their
+# working stock-first boot instead of forcing another direct-boot trial.
+stock_first=0
+if [ "$fixture" = 0 ] && [ -x /system/user/bin/aciga_broker ] &&
+   [ ! -x /system/user/bin/linkdora_broker ]; then
+    stock_first=1
+fi
 for rel in zero3/test/direct-boot productionTest; do
+    if [ "$stock_first" = 1 ]; then continue; fi
     if [ ! -e "$root/$rel" ]; then
         mkdir -p "$work/$(dirname "$rel")"
         : >"$work/$rel"
         echo "$rel" >>"$work/list"
     fi
 done
+# Seed only missing default profiles. Never register example commands or
+# replace operator allowlists. Use the same transaction and rollback journal.
+for id in shell-command udp-command physical-keys; do
+    case "$id" in
+        physical-keys) file=board.json; body='{"version":1,"board":"zero3","backend":"none","path":"","sample_ms":50,"keys":[]}' ;;
+        *) file=commands.json; body='{"commands":[]}' ;;
+    esac
+    rel=zero3/credentials/$id/$file
+    if [ -L "$root/zero3/credentials" ] || [ -L "$root/zero3/credentials/$id" ]; then
+        fail 'Unexpected credential directory link'
+    fi
+    if [ ! -e "$root/$rel" ] && [ ! -L "$root/$rel" ] && [ ! -e "$work/$rel" ]; then
+        mkdir -p "$work/zero3/credentials/$id"
+        printf '%s\n' "$body" >"$work/$rel"
+        echo "$rel" >>"$work/list"
+    fi
+done
+# Legacy sealed Mijia profiles still reference these two paths. Do not
+# alias the whole installation, edit sealed data or overwrite existing paths.
+if [ ! -L "$root/nx5" ] && [ ! -L "$root/nx5/runtime" ] &&
+   [ ! -L "$root/nx5/runtime/setup" ] && [ -d "$root/zero3/credentials/mijia" ] &&
+   [ ! -L "$root/zero3/credentials/mijia" ] &&
+   grep -qF '/data/nx5/mijia/store' "$root"/zero3/credentials/mijia/sealed-*.json 2>/dev/null; then
+    for rel in nx5/mijia nx5/runtime/setup/ca-certificates.crt; do
+        if [ -e "$root/$rel" ] || [ -L "$root/$rel" ]; then continue; fi
+        case "$rel" in
+            nx5/mijia) dest=../zero3/mijia ;;
+            *) dest=../../../zero3/runtime/share/zero3/cacert.pem ;;
+        esac
+        mkdir -p "$work/$(dirname "$rel")"
+        ln -s "$dest" "$work/$rel"
+        echo "$rel" >>"$work/list"
+    done
+fi
 # Unified layout: everything lives under zero3/. The vendor Sinit keeps
 # launching /data/bin/start_app.sh and /data/bin/data_app.sh, so stage thin
 # entries here and let the backup loop below treat them like any other file:
@@ -217,7 +259,9 @@ fi
 # the vendor helpers now live in /data/zero3/nx5/. Archive what was found
 # into the rollback backup, then remove the stale copies.
 if [ -n "$backup" ]; then
-    if [ -d "$root/nx5/bin" ] || [ -d "$root/nx5/scripts" ]; then
+    # Legacy panels alias nx5 to zero3. Following that link would remove
+    # the boot hook we just installed, leaving Sinit with a dangling entry.
+    if [ ! -L "$root/nx5" ] && { [ -d "$root/nx5/bin" ] || [ -d "$root/nx5/scripts" ]; }; then
         mkdir -p "$backup/nx5-migrated"
         cp -a "$root/nx5/bin" "$root/nx5/scripts" "$backup/nx5-migrated/" 2>/dev/null || :
         rm -rf "$root/nx5/bin" "$root/nx5/scripts"
