@@ -6,9 +6,9 @@ here=$(CDPATH= cd "$(dirname "$0")" && pwd)
 root=/data
 check=0
 fixture=0
-ver='3.0.7+20261230'
+ver='3.0.12+20270101'
 archive="$here/release/z3-zero3-$ver.signed.tar.gz"
-expected='48d829ba4a5e3b661714c9b1bee547378e1e3d7bb018cdae74ec837c58c859c3'
+expected='565a68b4158feab78843feac3145654ea278b8b60fd82dd95862f066db763725'
 work=
 unwrap=
 backup=
@@ -160,7 +160,16 @@ mkdir -p "$work/bin"
     echo '#!/bin/sh'
     echo 'exec sh /data/zero3/bin/start_app.sh "$@"'
 } >"$work/bin/start_app.sh"
-cp "$work/zero3/bin/data_app.sh" "$work/bin/data_app.sh"
+# data_app.sh may be absent from the stage on incremental installs: unchanged
+# files are skipped from the delta list and never extracted. Fall back to the
+# on-device copy (it is by definition the same bytes as the payload's).
+if [ -f "$work/zero3/bin/data_app.sh" ]; then
+    cp "$work/zero3/bin/data_app.sh" "$work/bin/data_app.sh"
+elif [ -f "$root/zero3/bin/data_app.sh" ]; then
+    cp "$root/zero3/bin/data_app.sh" "$work/bin/data_app.sh"
+else
+    fail 'data_app.sh missing from payload and device'
+fi
 chmod 755 "$work/bin/start_app.sh" "$work/bin/data_app.sh"
 for rel in bin/start_app.sh bin/data_app.sh; do
     grep -qxF "$rel" "$work/list" 2>/dev/null || echo "$rel" >>"$work/list"
@@ -207,6 +216,19 @@ if [ -n "$backup" ]; then
         cp -a "$root/nx5/bin" "$root/nx5/scripts" "$backup/nx5-migrated/" 2>/dev/null || :
         rm -rf "$root/nx5/bin" "$root/nx5/scripts"
     fi
+    # The Mijia worker runs its built-in account; retire the platform-side
+    # daemon and helpers an older install left in runtime/bin.
+    # Retire the obsolete Web executable using the same rollback journal.
+    for rel in zero3/runtime/bin/zero3-web zero3/runtime/bin/mijia-account-service \
+               zero3/runtime/bin/z3_mijia_cloud_provision \
+               zero3/runtime/bin/z3_mijia_original_mapper; do
+        if [ -f "$root/$rel" ] && [ ! -e "$work/$rel" ]; then
+            mkdir -p "$backup/files/$(dirname "$rel")"
+            cp -a "$root/$rel" "$backup/files/$rel"
+            echo "$rel" >>"$backup/changed"
+            rm -f "$root/$rel"
+        fi
+    done
 fi
 sync
 report rebooting RUNNING 90 ''
