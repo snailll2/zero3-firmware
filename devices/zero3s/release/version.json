@@ -3,18 +3,18 @@
   "version": "3.0.19+20270102",
   "release_date": "2027-01-02",
   "file": "z3-zero3s.signed.tar.gz",
-  "size": 6602075,
-  "md5": "7ce70882f3e2390d5d27839276163792",
-  "sig": "3f6a5ac4bf4c59a29c17f11413f2e5d1f4e13e4c3877d2e5831abe0b2b5e2c56cb5bdc4405817118f0718a26472183ddf2af3baea6012fccb4ce3d1ab59c9508",
+  "size": 6602268,
+  "md5": "97e2aac8f2a6ef0b9ad920ccd58ec7e9",
+  "sig": "04ed7583712de9d37c5b0143558587415d894bbc1e7895b615b5c9e4c9102385359df18674879b195a56690ad8009e4fa5a8989939e5a9232404b5e4c70f160b",
   "notes": [
     "Zero3 S 首个在线 OTA 版:通道按平台派生+tar/NX5_OTA 安装修复+版本标记"
   ],
-  "archive_sha256": "345a5d7d59983c3c5a48e4504a1556b5be2d3f17e003b20f3bcc12b97fdc642f",
+  "archive_sha256": "3e0c9ff17cba81f270a309e555507f6ae5391ecdb3e7c6781660ba9dd6e7ac5c",
   "installer": "installer-zero3s.sh",
   "install_script": "installer-zero3s.sh",
   "tina_file": "z3-zero3s.tar.gz",
   "tina_size": 9249460,
   "tina_sha256": "e079705993519510eb9a9aff9bb7044c4fc366aaabf5963854ef4605f28ad463",
   "package": "release/z3-zero3s.signed.tar.gz",
-  "payload_sha256": "1206a5703c7d8471810a517c32f2c85499669a385bbb9ecf2f38abf521cd2c2b"
+  "payload_sha256": "c04a38f37b895777d2bb1a30a384ae378778a6f756e6c3a4164847224fde3603"
 }

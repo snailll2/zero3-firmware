@@ -18,8 +18,8 @@
       "dir": "devices/zero3s",
       "version": "devices/zero3s/release/version.json",
       "file": "z3-zero3s.signed.tar.gz",
-      "size": 6602075,
-      "sha256": "345a5d7d59983c3c5a48e4504a1556b5be2d3f17e003b20f3bcc12b97fdc642f"
+      "size": 6602268,
+      "sha256": "3e0c9ff17cba81f270a309e555507f6ae5391ecdb3e7c6781660ba9dd6e7ac5c"
     },
     "z6": {
       "dir": "devices/z6",
