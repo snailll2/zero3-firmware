@@ -8,6 +8,17 @@ set -eu
 CHECK=0
 case "${1:-}" in --check) CHECK=1;; '') ;; *) echo 'Usage: sh installer.sh [--check]'; exit 2;; esac
 DIR=${Z3_BOOTSTRAP_DIR:-/data/zero3/staging/installer}
+# Staging must hold the envelope AND its unwrapped payload at once (~2x the
+# package size). /tmp is tmpfs on NX5 (~44MB) and keeps that pressure off
+# /data, which on fully provisioned panels only has ~16MB free; prefer it
+# whenever it has more room than /data. Z3_BOOTSTRAP_DIR still overrides.
+if [ -z "${Z3_BOOTSTRAP_DIR:-}" ]; then
+    data_free=$(df -k /data 2>/dev/null | awk 'END{print $4}')
+    tmp_free=$(df -k /tmp 2>/dev/null | awk 'END{print $4}')
+    if [ -n "${data_free:-}" ] && [ -n "${tmp_free:-}" ] && [ "$tmp_free" -gt "$data_free" ]; then
+        DIR=/tmp/.z3-installer
+    fi
+fi
 mkdir -p "$DIR/devices/zero3/release"
 cd "$DIR"
 PKG=''

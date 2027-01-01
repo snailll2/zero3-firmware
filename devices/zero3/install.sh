@@ -74,7 +74,15 @@ if [ "$ota" = 1 ]; then
 else
     # 统一升级包=签名信封(payload.tar.gz+version.json):解出负载后再按其 sha256 校验
     if tar -tzf "$archive" 2>/dev/null | grep -qx 'payload.tar.gz'; then
-        unwrap=$(mktemp "$(dirname "$archive")/.payload.XXXXXX")
+        # The unwrapped payload is as large as the whole envelope; /tmp is
+        # tmpfs on NX5, so unwrap there when it fits instead of beside the
+        # downloaded archive — tight /data partitions (plugins installed)
+        # otherwise cannot hold envelope + payload at the same time.
+        unwrap=$(mktemp /tmp/.z3-payload.XXXXXX 2>/dev/null) || unwrap=
+        if [ -n "$unwrap" ] && [ "$(df -k /tmp | awk 'END{print $4}')" -le $(( $(du -k "$archive" | awk '{print $1}') + 512 )) ]; then
+            rm -f "$unwrap"; unwrap=
+        fi
+        [ -n "$unwrap" ] || unwrap=$(mktemp "$(dirname "$archive")/.payload.XXXXXX")
         tar -xOzf "$archive" payload.tar.gz >"$unwrap" || fail 'Update envelope unwrapping failed'
         archive=$unwrap
     fi

@@ -15,8 +15,8 @@
   "device": "zero3",
   "install": {
     "file": "z3-zero3-3.0.12+20270101-install.zip",
-    "size": 15348392,
-    "sha256": "397eb33ada5915ba0cece2b08058e271d02422637dcb0871cff77e44bc358b4f"
+    "size": 15347264,
+    "sha256": "ef17a5082949801aa85968e55497fb87d6fd9af41bbe72364502809581c63b81"
   },
   "offline": {
     "file": "z3-zero3-3.0.12+20270101.signed.tar.gz",
