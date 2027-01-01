@@ -1,0 +1,32 @@
+name: Index firmware
+on:
+  push:
+    branches: ['3.0']
+    paths:
+      - 'devices/zero3/release/*.signed.tar.gz'
+      - 'devices/zero3s/release/*.tar.gz'
+      - 'tools/index_firmware.py'
+      - '.github/workflows/firmware.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: firmware-index-3
+  cancel-in-progress: false
+jobs:
+  index:
+    if: github.ref == 'refs/heads/3.0'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: '3.0'
+      - run: |
+          set -eu
+          python3 tools/index_firmware.py
+          git add version.json devices/zero3/release/{latest.txt,version.json} devices/zero3s/{release/version.json,SHA256SUMS,release/latest.txt,release/*.tar.gz.sha256}
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Refresh firmware versions and checksums'
+          git push origin HEAD:3.0

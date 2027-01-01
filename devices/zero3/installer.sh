@@ -7,6 +7,8 @@
 set -eu
 CHECK=0
 case "${1:-}" in --check) CHECK=1;; '') ;; *) echo 'Usage: sh installer.sh [--check]'; exit 2;; esac
+local_dir=
+if [ "${0##*/}" = install.sh ]; then local_dir=$(cd "$(dirname "$0")" && pwd)/release; fi
 DIR=${Z3_BOOTSTRAP_DIR:-/data/zero3/staging/installer}
 # install.sh streams the payload from the signed archive. Prefer the
 # filesystem with more free space unless staging was explicitly configured.
@@ -17,12 +19,14 @@ if [ -z "${Z3_BOOTSTRAP_DIR:-}" ]; then
         DIR=/tmp/.z3-installer
     fi
 fi
+mkdir -p "$DIR"
+DIR=$(mktemp -d "$DIR/run.XXXXXX")
+DIR=$(cd "$DIR" && pwd)
 mkdir -p "$DIR/devices/zero3/release"
 cd "$DIR"
 PKG=''
 cleanup_download() {
-    rm -f devices/zero3/install.sh.part devices/zero3/release/*.part
-    [ -z "$PKG" ] || rm -f "devices/zero3/release/$PKG"
+    rm -rf "$DIR"
 }
 trap cleanup_download EXIT
 trap 'exit 130' INT
@@ -57,6 +61,11 @@ set +f
 SOURCES="$PREFIXES$SOURCES"
 fetch_verified() {
     rel=$1; dest=$2; expected=${3:-}
+    if [ -n "$local_dir" ]; then
+        cp "$local_dir/${rel##*/}" "$dest.part"
+        mv "$dest.part" "$dest"
+        return
+    fi
     for base in $SOURCES; do
         rm -f "$dest.part"
         echo "[*] Try $base/$rel"
@@ -78,19 +87,10 @@ fetch_verified() {
                 echo '[!] Download failed; trying next source.'; continue
             fi
         fi
-        if [ -z "$expected" ]; then
-            digest=$(sed -n "s/^expected='\([0-9a-f]*\)'$/\1/p" "$dest.part")
-            if [ "${#digest}" = 64 ] && sh -n "$dest.part"; then
-                mv -f "$dest.part" "$dest"
-                echo "[+] Current installer downloaded"
-                return 0
-            fi
-        elif [ "$expected" = skip ] && [ -s "$dest.part" ]; then
-            # 信封负载的 sha256 在 install.sh 解包后按内置摘要校验;这里只要求非空
+        if [ "$expected" = manifest ] && valid_index "$dest.part"; then
             mv -f "$dest.part" "$dest"
-            echo "[+] Downloaded $rel"
             return 0
-        elif [ -s "$dest.part" ] && printf '%s  %s\n' "$expected" "$dest.part" | sha256sum -c -; then
+        elif [ "$expected" != manifest ] && [ -s "$dest.part" ] && printf '%s  %s\n' "$expected" "$dest.part" | sha256sum -c -; then
             mv -f "$dest.part" "$dest"
             echo "[+] Verified $rel"
             return 0
@@ -101,18 +101,31 @@ fetch_verified() {
     echo "[!] All sources failed: $rel. Use PC offline transfer."
     return 4
 }
-fetch_verified devices/zero3/install.sh devices/zero3/install.sh
-EXPECTED=$(sed -n "s/^expected='\([0-9a-f]*\)'$/\1/p" devices/zero3/install.sh)
-VER=$(sed -n "s/^ver='\([^']*\)'$/\1/p" devices/zero3/install.sh)
-echo "[*] Zero3 NX5 ${VER:-release}"
-PKG="z3-zero3-${VER:-}.signed.tar.gz"
-fetch_verified "devices/zero3/release/$PKG" "devices/zero3/release/$PKG" skip
+valid_index() {
+    [ "$(wc -l <"$1")" -eq 1 ] && grep -Eq '^[0-9a-f]{64} z3-zero3-[0-9]+[.][0-9]+[.][0-9]+[+][0-9]{8}[.]signed[.]tar[.]gz [0-9a-f]{64}$' "$1"
+}
+dir=devices/zero3
+fetch_verified "$dir/release/latest.txt" "$dir/latest.txt" manifest
+valid_index "$dir/latest.txt" || exit 4
+read -r sha PKG inner <"$dir/latest.txt"
+archive="$dir/release/$PKG"
+fetch_verified "$archive" "$archive" "$sha"
+printf '%s  %s\n' "$sha" "$archive" | sha256sum -c -
+# The CLI installer travels inside the verified package. Keep the original
+# inner payload check even for local, offline installation.
+tar -xOzf "$archive" payload.tar.gz | tar -xOzf - deploy_runtime.sh >"$dir/driver.tmp"
+test -s "$dir/driver.tmp"
+ver=${PKG#z3-zero3-}
+ver=${ver%.signed.tar.gz}
+grep -Fxq "ver='$ver'" "$dir/driver.tmp"
+grep -Fxq "expected='@SHA256@'" "$dir/driver.tmp"
+sed "s/@SHA256@/$inner/g" "$dir/driver.tmp" >"$dir/install.sh"
+sh -n "$dir/install.sh"
 if [ "$CHECK" = 1 ]; then
-    sh devices/zero3/install.sh --check
+    sh "$dir/install.sh" --check
     echo '[+] Check complete; no installation or reboot performed.'
     exit 0
 fi
-sh devices/zero3/install.sh
-rm -f "devices/zero3/release/$PKG"
+sh "$dir/install.sh"
 sync
-reboot
+[ -n "$local_dir" ] || reboot

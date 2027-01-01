@@ -1,8 +1,7 @@
 # Zero3 3.0 安装与升级
 
-本仓库 `3.0` 分支按设备平台分为 `devices/<platform>/` 目录，每个目录含本设备脚本与
-版本清单（`devices/zero3/` 的清单在 `release/version.json`，其余设备在目录根
-`version.json`；每台设备只有一份）；根目录 `version.json` 为汇总索引。
+本仓库 `3.0` 分支按设备平台分为 `devices/<platform>/` 目录，每个目录包含对应设备的脚本和固件。
+Zero3 和 Zero3S 一键安装读取各自的 `release/latest.txt`。根目录 `version.json` 汇总各平台入口。
 
 ## Zero3 / NX5（`devices/zero3/`）
 
@@ -46,7 +45,9 @@ sh devices/zero3/installer.sh           # 下载、校验、安装并重启
 指定 GitHub 反代；默认依次尝试 ghfast.top、gh-proxy.org、jsDelivr、raw GitHub。
 默认暂存目录为 `/data/zero3/staging/installer`。
 
-### 离线安装 ZIP
+### 离线安装
+
+也可直接复制 devices/zero3/install.sh、release/latest.txt 和清单指定的签名包，保留 release/ 子目录后执行下列命令。
 
 下载 Release 中的 `z3-zero3-<ver>-install.zip`，解压后传至设备可执行读取的目录：
 
@@ -158,14 +159,14 @@ sh installer-android720.sh
 
 ## 版本清单
 
-每个设备只有一份 `version.json`（不再在设备目录根和 `release/` 各复制一份）：
+Zero3S 整机清单位于 `devices/zero3s/release/version.json`，目录根清单仅供旧运行时使用。
 
 - 根 `version.json`：`version`、`release_date`、`release_tag`、`notes`、`devices`
   （各设备目录及其 `version.json` 路径）与 `sdk` 索引地址。
 - `devices/zero3/release/version.json`：2.0/3.0 设备内 OTA 固定读取此路径；保留
   `version/release_date/file/size/md5/sig/notes`（`file` 为裸文件名），并附
   `install`/`offline` 资产信息。
-- `devices/<platform>/version.json`（zero3s / z6 / moore4c / android720）：对应设备的
+- `devices/<platform>/version.json`（z6 / moore4c / android720）：对应设备的
   一键在线安装脚本读取此路径，含更新包文件名、大小、SHA256、下载 URL 与配套脚本名。
 
 ## 一键在线安装脚本（各设备）

@@ -1,30 +1,24 @@
 {
-  "version": "3.0.14+20270101",
+  "version": "3.0.16+20270101",
   "release_date": "2027-01-01",
-  "file": "z3-zero3-3.0.14+20270101.signed.tar.gz",
-  "size": 15434191,
-  "md5": "dfded6ca137d3d23d38e0f958987c4d2",
-  "sig": "6ca557afebffbf41db4044dff326587e692b04ad52502d8204c5582318b1e3f511dab5c8fcb11a7e4117eb863231cc5d2f3d4e15e6064098f4200b96d49d9b00",
+  "file": "z3-zero3-3.0.16+20270101.signed.tar.gz",
+  "size": 15435746,
+  "md5": "87c1c0392991a6a9c9330075d067833c",
+  "sig": "a3585eab6a76c201eb16d1709d5640e1612462427649c2afe8fe51be76983724d537915d7b580ec1b355d5ac021fcf3802a65b9a08ed91be6cf96a7b96e0b506",
   "notes": [
-    "保护旧版 NX5 软链接下的启动文件，保留老款面板的原厂初始化流程",
-    "兼容旧米家配置路径，保留现有凭证",
-    "补齐缺失的按键及命令配置，不预置命令",
-    "命令插件请配套升级 Shell 1.2.4、UDP 1.4.1"
+    "NX5 并行启动，保留原厂网络服务",
+    "升级保留 2.0 配置与回退文件",
+    "卸载后恢复原厂系统",
+    "本包不含插件，升级保留已安装插件"
   ],
-  "release_tag": "v3.0.14-20270101",
   "device": "zero3",
-  "install": {
-    "file": "z3-zero3-3.0.14+20270101-install.zip",
-    "size": 15350615,
-    "sha256": "65625b13f6b86f368c8b205db3d67c4ae6f945168fa76bfe1140fa6be5425854"
-  },
   "offline": {
-    "file": "z3-zero3-3.0.14+20270101.signed.tar.gz",
-    "size": 15331369,
-    "sha256": "2f05988e140bc6dc510a97e5d5d4b0a17f4eb24f8f0dfe340f27aacd93438de5"
+    "file": "z3-zero3-3.0.16+20270101.signed.tar.gz",
+    "size": 15333579,
+    "sha256": "7d0cc1f4d8880f05bb2dfd8341cc4c66ee4b77584834c6a9206e9f0b9ea968cd"
   },
   "installer": "installer.sh",
   "install_script": "install.sh",
   "uninstall": "uninstall.sh",
-  "package": "release/z3-zero3-3.0.14+20270101.signed.tar.gz"
+  "package": "release/z3-zero3-3.0.16+20270101.signed.tar.gz"
 }

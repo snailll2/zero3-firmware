@@ -26,14 +26,20 @@
 | 目录 | 设备 | 主要产物 |
 | --- | --- | --- |
 | [`devices/zero3/`](devices/zero3/) | Zero3 / NX5 1024×600（Linkdora） | `installer.sh`、`install.sh`、`uninstall.sh`、`release/`（签名升级包 + `version.json`） |
-| [`devices/zero3s/`](devices/zero3s/) | Zero3S | `installer-zero3s.sh`、`release/zero3s-tina.tar.gz`、`SHA256SUMS` |
+| [`devices/zero3s/`](devices/zero3s/) | Zero3S | `installer-zero3s.sh`、`release/latest.txt`、`SHA256SUMS` |
 | [`devices/z6/`](devices/z6/) | Z6 | `installer-z6.sh`、`z6-update.sh`、`version.json`、`release/`（mtd4 镜像 + sha256） |
 | [`devices/moore4c/`](devices/moore4c/) | Moore 4c | `installer-moore4c.sh`、`install-inactive.sh`、`version.json`、`release/`（固件包 + sha256） |
 | [`devices/android720/`](devices/android720/) | Android 720 | `installer-android720.sh`、`version.json`、`release/`（APK + sha256） |
 
-每个设备只有一份 `version.json`：`devices/zero3/release/version.json`（设备内 OTA 固定
-读取该路径），其余设备在各自目录根下（`devices/<platform>/version.json`，一键安装脚本
-读取该路径）。更新包都放在各自 `release/` 下：安装/升级脚本优先从分支 raw 读取，
+## 发布 Zero3 和 Zero3S 固件
+
+向 3.0 分支对应目录上传一个新版本包即可，保留旧包。文件名示例
+
+- Zero3 签名包用 `devices/zero3/release/z3-zero3-3.0.16+20270101.signed.tar.gz`。
+- Zero3S Tina 整机包用 `devices/zero3s/release/z3-zero3s-3.0.16+20270101.tar.gz`。包版本与运行时版本可不同。
+
+GitHub Actions 的 Index firmware 按主版本、次版本、补丁号、日期依次比较，校验最高版本后自动提交 release/latest.txt、release/version.json 和根索引。等任务成功后再安装。日常发版无需修改脚本。Zero3S 目录根的 version.json 保留给旧运行时 OTA。
+
 GitHub Release 资产只作为下载页与回退源。插件 `.z3pkg` 不在本仓（在
 `snailll2/zero3-plugins` 的 `packages/<platform>/`，由 `catalog.json` 索引）。
 

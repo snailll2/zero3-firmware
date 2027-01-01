@@ -1,29 +1,28 @@
 {
-  "version": "3.0.14+20270101",
+  "version": "3.0.16+20270101",
   "release_date": "2027-01-01",
-  "release_tag": "v3.0.14-20270101",
   "notes": [
-    "保护旧版 NX5 软链接下的启动文件，保留老款面板的原厂初始化流程",
-    "兼容旧米家配置路径，保留现有凭证",
-    "补齐缺失的按键及命令配置，不预置命令",
-    "命令插件请配套升级 Shell 1.2.4、UDP 1.4.1"
+    "NX5 并行启动，保留原厂网络服务",
+    "升级保留 2.0 配置与回退文件",
+    "卸载后恢复原厂系统",
+    "本包不含插件，升级保留已安装插件"
   ],
   "devices": {
     "zero3": {
       "dir": "devices/zero3",
       "version": "devices/zero3/release/version.json",
-      "file": "z3-zero3-3.0.14+20270101-install.zip",
-      "size": 15350615,
-      "sha256": "65625b13f6b86f368c8b205db3d67c4ae6f945168fa76bfe1140fa6be5425854",
-      "offline": "z3-zero3-3.0.14+20270101.signed.tar.gz",
-      "offline_sha256": "2f05988e140bc6dc510a97e5d5d4b0a17f4eb24f8f0dfe340f27aacd93438de5"
+      "file": "z3-zero3-3.0.16+20270101.signed.tar.gz",
+      "size": 15333579,
+      "sha256": "7d0cc1f4d8880f05bb2dfd8341cc4c66ee4b77584834c6a9206e9f0b9ea968cd",
+      "offline": "z3-zero3-3.0.16+20270101.signed.tar.gz",
+      "offline_sha256": "7d0cc1f4d8880f05bb2dfd8341cc4c66ee4b77584834c6a9206e9f0b9ea968cd"
     },
     "zero3s": {
       "dir": "devices/zero3s",
-      "version": "devices/zero3s/version.json",
-      "file": "z3-zero3s-3.0.7+20261229.tar.gz",
-      "size": 6755526,
-      "sha256": "da6f2df7abfd90cfba0400342a1c6e1810a2e776487a51e6c362b8a3c85d6c38"
+      "version": "devices/zero3s/release/version.json",
+      "file": "z3-zero3s-3.0.16+20270101.tar.gz",
+      "size": 9249460,
+      "sha256": "e079705993519510eb9a9aff9bb7044c4fc366aaabf5963854ef4605f28ad463"
     },
     "z6": {
       "dir": "devices/z6",
