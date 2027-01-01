@@ -1,18 +1,18 @@
 {
-  "version": "3.0.17+20270102",
+  "version": "3.0.18+20270102",
   "release_date": "2027-01-02",
   "notes": [
-    "OTA 自动按需清理历史安装回滚备份"
+    "修复 NX5 OTA 安装阶段两处缺陷（tar 工具路径与 NX5_OTA_* 环境变量名），apply 全链真机验证"
   ],
   "devices": {
     "zero3": {
       "dir": "devices/zero3",
       "version": "devices/zero3/release/version.json",
       "file": "z3-zero3.signed.tar.gz",
-      "size": 15334670,
-      "sha256": "a2c7bb4c0445800c6311d99f8065220d7ab9836520108a4a30587dc4b7f6c850",
+      "size": 15334013,
+      "sha256": "4d5bb6969f6958d48788d166d9abfa76c7e81bee9a5dfc6a4f70e833322bd4c3",
       "offline": "z3-zero3.signed.tar.gz",
-      "offline_sha256": "a2c7bb4c0445800c6311d99f8065220d7ab9836520108a4a30587dc4b7f6c850"
+      "offline_sha256": "4d5bb6969f6958d48788d166d9abfa76c7e81bee9a5dfc6a4f70e833322bd4c3"
     },
     "zero3s": {
       "dir": "devices/zero3s",

@@ -1,20 +1,20 @@
 {
-  "version": "3.0.17+20270102",
+  "version": "3.0.18+20270102",
   "release_date": "2027-01-02",
   "file": "z3-zero3.signed.tar.gz",
-  "size": 15437112,
-  "md5": "961afe54faefcd0825152e1935f7756c",
-  "sig": "6eca7483e5b12df69b101c225b56af98efeacae847e1072b70e20509b150e7f09e6fe44c9502dbd264dc4cf5fbaf93aa0eb6b2a4b43784a3fbfe47c938c3d10a",
+  "size": 15436861,
+  "md5": "7ca263bcda6c3c10d47afe82ad7a5d00",
+  "sig": "da8c306b7e7962da7183f30149aadcc8b327a82931528f381fb0d275bdb16b471e28cba51e9b6d918a363fde3b6be19c909f21eaf09113d383c907cd39f73900",
   "notes": [
-    "OTA 自动按需清理历史安装回滚备份"
+    "修复 NX5 OTA 安装阶段两处缺陷（tar 工具路径与 NX5_OTA_* 环境变量名），apply 全链真机验证"
   ],
-  "archive_sha256": "a2c7bb4c0445800c6311d99f8065220d7ab9836520108a4a30587dc4b7f6c850",
-  "payload_sha256": "fe14a8d21dae638f53c84950dd533cda26401f0a34abc9caadcdaf2a96be8323",
+  "archive_sha256": "4d5bb6969f6958d48788d166d9abfa76c7e81bee9a5dfc6a4f70e833322bd4c3",
+  "payload_sha256": "23658491ff2c5f1f3535d14b9e296d62050951288a70c5c81d4bd150ae9be0c6",
   "device": "zero3",
   "offline": {
     "file": "z3-zero3.signed.tar.gz",
-    "size": 15334670,
-    "sha256": "a2c7bb4c0445800c6311d99f8065220d7ab9836520108a4a30587dc4b7f6c850"
+    "size": 15334013,
+    "sha256": "4d5bb6969f6958d48788d166d9abfa76c7e81bee9a5dfc6a4f70e833322bd4c3"
   },
   "installer": "installer.sh",
   "install_script": "install.sh",
