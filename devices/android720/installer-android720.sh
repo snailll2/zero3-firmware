@@ -29,7 +29,7 @@ set +f
 fetch_raw() {
     rel=$1; dest=$2
     for base in $SOURCES; do
-        if curl -fsSL --connect-timeout 5 --max-time 60 "$base/$rel?t=$(date +%s)" -o "$dest.part"; then
+        if curl -fsSL --connect-timeout 5 --max-time 300 "$base/$rel?t=$(date +%s)" -o "$dest.part"; then
             mv -f "$dest.part" "$dest"
             return 0
         fi
@@ -40,20 +40,17 @@ fetch_raw() {
 fetch_raw devices/android720/version.json "$TMP/version.json" || { echo 'Cannot fetch version.json' >&2; exit 4; }
 VER=$(sed -n 's/.*"version"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$TMP/version.json" | head -n 1)
 [ -n "$VER" ] || { echo 'Cannot read version from version.json' >&2; exit 4; }
-FILE="z3-android720-$VER.apk"
+FILE=z3-android720.apk
+ASSET="z3-android720-$VER.apk"
 TAG="v$(printf '%s' "$VER" | tr '+' '-')"
 echo "[*] Zero3 Android720 $VER ($FILE)"
-[ "$CHECK" = 1 ] && { echo '[+] Check complete; no installation performed.'; exit 0; }
-BASE="${Z3_RELEASE_BASE:-https://github.com/$G/releases/download}"
-# APK 优先取分支 devices/android720/release/(不依赖 GitHub Release),失败再走 Release 资产。
+WANT=$(sed -n 's/^[[:space:]]*"sha256":[[:space:]]*"\([^"]*\)".*/\1/p' "$TMP/version.json")
+printf "%s\n" "$WANT" | grep -Eq "^[0-9a-f]{64}$" && [ "${#WANT}" = 64 ] || exit 4
 RAW="https://raw.githubusercontent.com/$G/$REF/devices/android720/release"
-curl -fsSL --connect-timeout 5 --max-time 300 "$RAW/$FILE" -o "$TMP/$FILE" \
-    || curl -fsSL --connect-timeout 5 --max-time 300 "$BASE/$TAG/$FILE" -o "$TMP/$FILE" \
-    || { echo 'APK download failed' >&2; exit 5; }
-curl -fsSL --connect-timeout 5 --max-time 60 "$RAW/$FILE.sha256" -o "$TMP/$FILE.sha256" \
-    || curl -fsSL --connect-timeout 5 --max-time 60 "$BASE/$TAG/$FILE.sha256" -o "$TMP/$FILE.sha256" \
-    || { echo 'APK checksum download failed' >&2; exit 5; }
-WANT=$(awk '{print $1}' "$TMP/$FILE.sha256")
+BASE="${Z3_RELEASE_BASE:-https://github.com/$G/releases/download}"
+fetch_raw "devices/android720/release/$FILE" "$TMP/$FILE" ||
+    curl -fsSL --max-time 300 "$BASE/$TAG/$ASSET" -o "$TMP/$FILE"
 GOT=$(sha256sum "$TMP/$FILE" | awk '{print $1}')
 [ "$GOT" = "$WANT" ] || { echo 'SHA256 mismatch; abort.' >&2; exit 5; }
+[ "$CHECK" = 1 ] && { echo "Checksum verified"; exit 0; }
 adb install -r "$TMP/$FILE"

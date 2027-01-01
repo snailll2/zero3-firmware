@@ -7,7 +7,7 @@
 - `install-inactive.sh`：只读回环验证并安装到 `/data/zero3-moore4c/releases/`，
   不切换启动链
 - `version.json`：当前版本包与校验信息
-- `release/`：固件包 `z3-moore4c-<ver>.tar.gz` 与其 `.sha256`
+- `release/`：固件包 `z3-moore4c.tar.gz`，校验值见 `version.json`
 
 ## 新机 / 重新部署（Telnet 一键安装）
 
@@ -37,4 +37,4 @@ exit 1
 
 - `--check` 只校验不安装。
 
-固件包为本目录 `release/` 下的 `z3-moore4c-<ver>.tar.gz`（也可从 Release 资产获取）。
+固件包为本目录 `release/` 下的 `z3-moore4c.tar.gz`（也可从 Release 资产获取）。

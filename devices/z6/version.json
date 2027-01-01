@@ -9,11 +9,10 @@
     "OTA 更新源与版本校验修复",
     "Android720 原生 UI 与高分辨率支持"
   ],
-  "file": "z3-z6-mtd4-3.0.7+20261229.img",
+  "file": "z3-z6-mtd4.img",
   "size": 10485760,
   "sha256": "789c62b6004a15c4d5a2ab6fb81f867dfffca780c309d78bd211d483d4695128",
-  "sha256_file": "z3-z6-mtd4-3.0.7+20261229.img.sha256",
-  "url": "https://raw.githubusercontent.com/snailll2/zero3-firmware/3.0/devices/z6/release/z3-z6-mtd4-3.0.7+20261229.img",
+  "url": "https://raw.githubusercontent.com/snailll2/zero3-firmware/3.0/devices/z6/release/z3-z6-mtd4.img",
   "release_url": "https://github.com/snailll2/zero3-firmware/releases/download/v3.0.7-20261229/z3-z6-mtd4-3.0.7+20261229.img",
   "tar": "z3-z6-3.0.7+20261229.tar.gz",
   "tar_sha256": "e58ff934f3c1c4a7a5fd62900ca65b2252a943b0e7ecf8042976480b3f300959",

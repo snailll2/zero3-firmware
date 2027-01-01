@@ -102,12 +102,17 @@ fetch_verified() {
     return 4
 }
 valid_index() {
-    [ "$(wc -l <"$1")" -eq 1 ] && grep -Eq '^[0-9a-f]{64} z3-zero3-[0-9]+[.][0-9]+[.][0-9]+[+][0-9]{8}[.]signed[.]tar[.]gz [0-9a-f]{64}$' "$1"
+    sha=$(sed -n 's/^[[:space:]]*"archive_sha256":[[:space:]]*"\([^"]*\)".*/\1/p' "$1")
+    inner=$(sed -n 's/^[[:space:]]*"payload_sha256":[[:space:]]*"\([^"]*\)".*/\1/p' "$1")
+    ver=$(sed -n 's/^[[:space:]]*"version":[[:space:]]*"\([^"]*\)".*/\1/p' "$1")
+    printf "%s\n" "$sha" | grep -Eq "^[0-9a-f]{64}$" && [ "${#sha}" = 64 ] &&
+    printf "%s\n" "$inner" | grep -Eq "^[0-9a-f]{64}$" && [ "${#inner}" = 64 ] &&
+    printf '%s\n' "$ver" | grep -Eq '^3[.][0-9]+[.][0-9]+[+][0-9]{8}$'
 }
 dir=devices/zero3
-fetch_verified "$dir/release/latest.txt" "$dir/latest.txt" manifest
-valid_index "$dir/latest.txt" || exit 4
-read -r sha PKG inner <"$dir/latest.txt"
+fetch_verified "$dir/release/version.json" "$dir/version.json" manifest
+valid_index "$dir/version.json" || exit 4
+PKG=z3-zero3.signed.tar.gz
 archive="$dir/release/$PKG"
 fetch_verified "$archive" "$archive" "$sha"
 printf '%s  %s\n' "$sha" "$archive" | sha256sum -c -
@@ -115,12 +120,12 @@ printf '%s  %s\n' "$sha" "$archive" | sha256sum -c -
 # inner payload check even for local, offline installation.
 tar -xOzf "$archive" payload.tar.gz | tar -xOzf - deploy_runtime.sh >"$dir/driver.tmp"
 test -s "$dir/driver.tmp"
-ver=${PKG#z3-zero3-}
-ver=${ver%.signed.tar.gz}
 grep -Fxq "ver='$ver'" "$dir/driver.tmp"
 grep -Fxq "expected='@SHA256@'" "$dir/driver.tmp"
 sed "s/@SHA256@/$inner/g" "$dir/driver.tmp" >"$dir/install.sh"
 sh -n "$dir/install.sh"
+# The embedded offline driver expects the original build asset name.
+mv "$archive" "$dir/release/z3-zero3-$ver.signed.tar.gz"
 if [ "$CHECK" = 1 ]; then
     sh "$dir/install.sh" --check
     echo '[+] Check complete; no installation or reboot performed.'

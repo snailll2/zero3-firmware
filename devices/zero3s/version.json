@@ -13,7 +13,7 @@
   "size": 6755526,
   "sha256": "da6f2df7abfd90cfba0400342a1c6e1810a2e776487a51e6c362b8a3c85d6c38",
   "sha256_file": "z3-zero3s-3.0.7+20261229.tar.gz.sha256",
-  "url": "https://raw.githubusercontent.com/snailll2/zero3-firmware/3.0/devices/zero3s/release/z3-zero3s-3.0.7+20261229.tar.gz",
+  "url": "https://raw.githubusercontent.com/snailll2/zero3-firmware/5d312684ec87b3dcfd1731b3525c6511a634e386/devices/zero3s/release/z3-zero3s-3.0.7+20261229.tar.gz",
   "release_url": "https://github.com/snailll2/zero3-firmware/releases/download/v3.0.7-20261229/z3-zero3s-3.0.7+20261229.tar.gz",
   "installer": "installer-zero3s.sh",
   "install_script": "install-zero3-release.sh"

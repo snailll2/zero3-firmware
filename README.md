@@ -26,19 +26,24 @@
 | 目录 | 设备 | 主要产物 |
 | --- | --- | --- |
 | [`devices/zero3/`](devices/zero3/) | Zero3 / NX5 1024×600（Linkdora） | `installer.sh`、`install.sh`、`uninstall.sh`、`release/`（签名升级包 + `version.json`） |
-| [`devices/zero3s/`](devices/zero3s/) | Zero3S | `installer-zero3s.sh`、`release/latest.txt`、`SHA256SUMS` |
-| [`devices/z6/`](devices/z6/) | Z6 | `installer-z6.sh`、`z6-update.sh`、`version.json`、`release/`（mtd4 镜像 + sha256） |
-| [`devices/moore4c/`](devices/moore4c/) | Moore 4c | `installer-moore4c.sh`、`install-inactive.sh`、`version.json`、`release/`（固件包 + sha256） |
-| [`devices/android720/`](devices/android720/) | Android 720 | `installer-android720.sh`、`version.json`、`release/`（APK + sha256） |
+| [`devices/zero3s/`](devices/zero3s/) | Zero3S | `installer-zero3s.sh`、`release/version.json`、`SHA256SUMS` |
+| [`devices/z6/`](devices/z6/) | Z6 | `installer-z6.sh`、`z6-update.sh`、`version.json`、`release/`（mtd4 镜像） |
+| [`devices/moore4c/`](devices/moore4c/) | Moore 4c | `installer-moore4c.sh`、`install-inactive.sh`、`version.json`、`release/`（固件包） |
+| [`devices/android720/`](devices/android720/) | Android 720 | `installer-android720.sh`、`version.json`、`release/`（APK） |
 
-## 发布 Zero3 和 Zero3S 固件
+## 发布固件
 
-向 3.0 分支对应目录上传一个新版本包即可，保留旧包。文件名示例
+3.0 分支每个机型只保留一个当前固件。发布时覆盖对应文件，同步更新版本清单。历史版本可从 Git 提交或 GitHub Release 获取。
 
-- Zero3 签名包用 `devices/zero3/release/z3-zero3-3.0.16+20270101.signed.tar.gz`。
-- Zero3S Tina 整机包用 `devices/zero3s/release/z3-zero3s-3.0.16+20270101.tar.gz`。包版本与运行时版本可不同。
+| 机型 | devices/ 下的固定路径 | 机型目录内的清单 |
+| --- | --- | --- |
+| Zero3 | zero3/release/z3-zero3.signed.tar.gz | release/version.json |
+| Zero3S | zero3s/release/z3-zero3s.tar.gz | release/version.json |
+| Z6 | z6/release/z3-z6-mtd4.img | version.json |
+| Moore 4C | moore4c/release/z3-moore4c.tar.gz | version.json |
+| Android720 | android720/release/z3-android720.apk | version.json |
 
-GitHub Actions 的 Index firmware 按主版本、次版本、补丁号、日期依次比较，校验最高版本后自动提交 release/latest.txt、release/version.json 和根索引。等任务成功后再安装。日常发版无需修改脚本。Zero3S 目录根的 version.json 保留给旧运行时 OTA。
+全平台发布任务自动写入固件和清单。手工更新时，Zero3 和 Zero3S 可直接覆盖含版本信息的整机包，等待 Index firmware 成功。其余机型需同时提交对应 version.json，包含版本、日期、大小和 SHA-256。Zero3S 目录根的 version.json 仅供历史运行时 OTA 使用。
 
 GitHub Release 资产只作为下载页与回退源。插件 `.z3pkg` 不在本仓（在
 `snailll2/zero3-plugins` 的 `packages/<platform>/`，由 `catalog.json` 索引）。

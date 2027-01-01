@@ -1,4 +1,4 @@
-"""Index the highest version of each supported full image. Never execute package code."""
+"""Index fixed-name images. Never execute package code."""
 from pathlib import Path
 import hashlib, io, json, re, tarfile, subprocess, tempfile, datetime
 root=Path(__file__).resolve().parents[1]
@@ -11,27 +11,42 @@ def member(t,name,limit=32*1024**2):
 def require(ok,label):
     if not ok: raise ValueError(label)
 index=json.loads((root/'version.json').read_text())
-for device in ('zero3','zero3s'):
+names={'zero3': 'z3-zero3.signed.tar.gz', 'zero3s': 'z3-zero3s.tar.gz', 'android720': 'z3-android720.apk', 'moore4c': 'z3-moore4c.tar.gz', 'z6': 'z3-z6-mtd4.img'}
+for device,file in names.items():
     base=root/'devices'/device
     rel=base/'release'
-    tina=device=='zero3s'
-    suffix='.tar.gz' if tina else '.signed.tar.gz'
-    pattern=r'z3-'+device+r'-(\d+\.\d+\.\d+\+\d{8})'+re.escape(suffix)
-    candidates={}
-    for p in rel.glob('*.tar.gz'):
-        m=re.fullmatch(pattern,p.name)
-        if not m: continue
-        v=m[1]
-        key=tuple(map(int,re.split(r'[.+]',v)))
-        require(p.is_file() and not p.is_symlink() and p.stat().st_size<=33554432,p)
-        candidates[key]=(p,v)
-    image,ver=candidates[max(candidates)]
-    date=datetime.datetime.strptime(ver.split('+')[1],'%Y%m%d').date().isoformat()
+    image=rel/file
+    require(image.is_file() and not image.is_symlink(),image)
+    require({p.name for p in rel.iterdir()} <= {file,'cacert.pem','version.json'},rel)
     data=image.read_bytes()
     sha=digest(data)
-    file=image.name
     info=dict(file=file,size=len(data),sha256=sha)
+    path=rel/'version.json' if device.startswith('zero3') else base/'version.json'
+    index['devices'][device]=dict(dir='devices/'+device,version=str(path.relative_to(root)),**info)
+    url='https://raw.githubusercontent.com/snailll2/zero3-firmware/3.0/devices/'+device+'/release/'+file
+    if device not in ('zero3','zero3s'):
+        meta=json.loads(path.read_text())
+        require(meta['device']==device and meta['size']==len(data) and meta['sha256']==sha, f'{device}: update version.json with the build')
+        meta.update(info,url=url)
+        meta.pop('sha256_file',None)
+        write(path,meta)
+        continue
+    require(len(data)<=33554432,image)
+    tina=device=='zero3s'
     with tarfile.open(fileobj=io.BytesIO(data),mode='r:gz') as t:
+        if tina:
+            if 'VERSION' in t.getnames():
+                ver=member(t,'VERSION',64).decode().strip()
+            else:
+                # The first Tina image predates embedded versions.
+                previous=json.loads(path.read_text())
+                require(previous['sha256']==sha,'missing Tina VERSION')
+                ver=previous['version']
+        else:
+            meta=json.loads(member(t,'version.json',65536))
+            ver=meta['version']
+        require(re.fullmatch(r'3[.]\d+[.]\d+[+]\d{8}',ver),ver)
+        date=datetime.datetime.strptime(ver.split('+')[1],'%Y%m%d').date().isoformat()
         if tina:
             for name in ('runtime/bin/zero3-core','runtime/bin/zero3-ui','runtime/bin/zero3-web','start.sh','zero3s.init','runtime/config/board.json'):
                 require(member(t,name),name)
@@ -40,14 +55,12 @@ for device in ('zero3','zero3s'):
             meta=dict(device=device,version=ver,release_date=date,installer='installer-zero3s.sh',**info)
             meta['url']='https://raw.githubusercontent.com/snailll2/zero3-firmware/3.0/devices/zero3s/release/'+file
             write(rel/'version.json',meta)
-            (rel/(file+'.sha256')).write_text(f'{sha}  {file}\n')
-            names=['installer-zero3s.sh','release/'+file,'release/cacert.pem','uninstall.sh']
-            (base/'SHA256SUMS').write_text(''.join(digest((base/n).read_bytes())+'  '+n+'\n' for n in names))
-            line=f'{sha} {file}'
+            checks=['installer-zero3s.sh','release/'+file,'release/cacert.pem','uninstall.sh']
+            (base/'SHA256SUMS').write_text(''.join(digest((base/n).read_bytes())+'  '+n+'\n' for n in checks))
         else:
             payload=member(t,'payload.tar.gz')
             meta=json.loads(member(t,'version.json',65536))
-            require(meta['version']==ver and meta['file']==file and meta['release_date']==date and meta['size']==len(payload) and meta['md5']==hashlib.md5(payload).hexdigest(),'signed metadata mismatch')
+            require(meta['version']==ver and meta['file'] in (file,f'z3-zero3-{ver}.signed.tar.gz') and meta['release_date']==date and meta['size']==len(payload) and meta['md5']==hashlib.md5(payload).hexdigest(),'signed metadata mismatch')
             with tempfile.TemporaryDirectory() as tmp:
                 d=Path(tmp)
                 (d/'sig').write_bytes(bytes.fromhex(meta['sig']))
@@ -56,13 +69,11 @@ for device in ('zero3','zero3s'):
             with tarfile.open(fileobj=io.BytesIO(payload),mode='r:gz') as inner:
                 board=json.loads(member(inner,'DEPLOY-METADATA.json',65536))
                 require(board['model']==device and board['version']==ver and b'@SHA256@' in member(inner,'deploy_runtime.sh',32768),'wrong payload')
-            meta.update(device=device,offline=info,installer='installer.sh',install_script='install.sh',uninstall='uninstall.sh',package='release/'+file)
+            meta.update(file=file,archive_sha256=sha,payload_sha256=digest(payload),device=device,offline=info,installer='installer.sh',install_script='install.sh',uninstall='uninstall.sh',package='release/'+file)
             write(rel/'version.json',meta)
             index.update(version=ver,release_date=date,notes=meta.get('notes',[]))
             index.pop('release_tag',None)
             info.update(offline=file,offline_sha256=sha)
-            line=f'{sha} {file} {digest(payload)}'
-    (rel/'latest.txt').write_text(line+'\n')
     index['devices'][device]=dict(dir='devices/'+device,version='devices/'+device+'/release/version.json',**info)
     print(device,ver,sha)
 write(root/'version.json',index)

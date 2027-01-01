@@ -18,7 +18,7 @@ curl -kfSLs --max-time 60 "$U/release/cacert.pem" -o ca.pem
 echo '281f08c49a16db2cf47dacd17bccfb58fcc45ee630302a0ccae995f2f4b4c618  ca.pem' | sha256sum -c -
 export CURL_CA_BUNDLE="$D/ca.pem"
 curl -fsSL --max-time 60 "$U/installer-zero3s.sh" -o install.sh
-echo 'f77f424b2a2fdaa7657d3f6c18325e25e0335d62c1eaec873e4298b08055a270  install.sh' | sha256sum -c -
+echo '6bdd7f09ed193b000878542d6af96c6bcd2d776ea6376aa20e50f35c913f1e6d  install.sh' | sha256sum -c -
 sh install.sh
 )
 ```
@@ -33,7 +33,7 @@ sh install.sh
 
 - 终端输出的 `backup=` 指向原运行时、脚本和配置备份。保留备份直到完成重启验证。
 - 查看 `/tmp/zero3s/session.log` 排查启动异常。执行 `/etc/init.d/zero3s stop` 停止服务，创建 `/data/zero3s/disabled` 禁止下次自启。
-- [安装脚本](installer-zero3s.sh) 与 [Tina 整机包清单](release/latest.txt) 配套使用，见 [SHA256SUMS](SHA256SUMS)。旧版 version.json 和 install-zero3-release.sh 仅用于历史运行时镜像。请勿把 Tina 整机包交给旧 OTA 工具。
+- [安装脚本](installer-zero3s.sh) 与 [Tina 整机包清单](release/version.json) 配套使用，见 [SHA256SUMS](SHA256SUMS)。旧版 version.json 和 install-zero3-release.sh 仅用于历史运行时镜像。请勿把 Tina 整机包交给旧 OTA 工具。
 
 ## 卸载与重装
 

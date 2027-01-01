@@ -3,8 +3,8 @@ on:
   push:
     branches: ['3.0']
     paths:
-      - 'devices/zero3/release/*.signed.tar.gz'
-      - 'devices/zero3s/release/*.tar.gz'
+      - 'devices/*/release/**'
+      - 'devices/*/version.json'
       - 'tools/index_firmware.py'
       - '.github/workflows/firmware.yml'
   workflow_dispatch:
@@ -24,7 +24,7 @@ jobs:
       - run: |
           set -eu
           python3 tools/index_firmware.py
-          git add version.json devices/zero3/release/{latest.txt,version.json} devices/zero3s/{release/version.json,SHA256SUMS,release/latest.txt,release/*.tar.gz.sha256}
+          git add version.json devices/*/version.json devices/zero3*/release/version.json devices/zero3s/SHA256SUMS
           if git diff --cached --quiet; then exit 0; fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'

@@ -1,7 +1,7 @@
 # Zero3 3.0 安装与升级
 
 本仓库 `3.0` 分支按设备平台分为 `devices/<platform>/` 目录，每个目录包含对应设备的脚本和固件。
-Zero3 和 Zero3S 一键安装读取各自的 `release/latest.txt`。根目录 `version.json` 汇总各平台入口。
+Zero3 和 Zero3S 一键安装读取各自的 `release/version.json`。根目录 `version.json` 汇总各平台入口。
 
 ## Zero3 / NX5（`devices/zero3/`）
 
@@ -47,7 +47,7 @@ sh devices/zero3/installer.sh           # 下载、校验、安装并重启
 
 ### 离线安装
 
-也可直接复制 devices/zero3/install.sh、release/latest.txt 和清单指定的签名包，保留 release/ 子目录后执行下列命令。
+也可直接复制 devices/zero3/install.sh、release/version.json 和清单指定的签名包，保留 release/ 子目录后执行下列命令。
 
 下载 Release 中的 `z3-zero3-<ver>-install.zip`，解压后传至设备可执行读取的目录：
 
@@ -69,7 +69,7 @@ reboot
 ### 在线升级
 
 3.0 固件从 `3.0` 分支 `devices/zero3/release/version.json` 与它 `file` 字段指向的
-签名升级包（`devices/zero3/release/z3-zero3-<ver>.signed.tar.gz`）检查并下载升级；
+签名升级包（`devices/zero3/release/z3-zero3.signed.tar.gz`）检查并下载升级；
 2.0 设备继续使用 `main` 分支通道。
 
 ### 卸载 Zero3 并恢复原厂启动
@@ -98,14 +98,13 @@ sh /tmp/uninstall.sh --reboot
 ```sh
 curl -fkLO "https://raw.githubusercontent.com/snailll2/zero3-firmware/3.0/devices/z6/installer-z6.sh"
 curl -fkLO "https://raw.githubusercontent.com/snailll2/zero3-firmware/3.0/devices/z6/z6-update.sh"
-sh installer-z6.sh --check
-sh installer-z6.sh --latest
+bash installer-z6.sh --check
+bash installer-z6.sh --latest
 ```
 
-脚本优先从 3.0 分支 `devices/z6/release/` 获取 `z3-z6-mtd4-<ver>.img` 及
-`.img.sha256`（失败回退 `v3.0.*` Release 资产），推送到设备后由 `z6-update.sh`
+脚本优先从 3.0 分支 `devices/z6/release/` 获取 `z3-z6-mtd4.img` 并核对 version.json 中的 SHA-256，推送到设备后由 `z6-update.sh`
 校验、备份并刷写 mtd4；失败自动回滚。离线可用
-`sh installer-z6.sh --image z3-z6-mtd4-<ver>.img`。
+`bash installer-z6.sh --image z3-z6-mtd4.img`。
 
 ## Moore 4c（`devices/moore4c/`）
 
@@ -141,7 +140,7 @@ sh devices/moore4c/installer-moore4c.sh --check
 sh devices/moore4c/installer-moore4c.sh
 ```
 
-脚本下载 `z3-moore4c-<ver>.tar.gz` 并调用 `install-inactive.sh` 校验收包、进行
+脚本下载 `z3-moore4c.tar.gz` 并调用 `install-inactive.sh` 校验收包、进行
 只读回环验证并安装到 `/data/zero3-moore4c/releases/`，不切换启动链；激活仍按既有流程。
 
 ## Android 720（`devices/android720/`）
@@ -155,7 +154,7 @@ sh installer-android720.sh
 ```
 
 脚本读取分支 `devices/android720/version.json`（可加 `Z3_GITHUB_PROXIES` 反代），
-下载 `z3-android720-<ver>.apk` 并 `adb install -r`。
+下载 `z3-android720.apk` 并 `adb install -r`。
 
 ## 版本清单
 

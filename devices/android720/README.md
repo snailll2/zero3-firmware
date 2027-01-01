@@ -4,7 +4,7 @@
 
 - `installer-android720.sh`：主机侧脚本，下载 APK 后执行 `adb install -r`
 - `version.json`：当前版本 APK 与校验信息
-- `release/`：APK `z3-android720-<ver>.apk` 与其 `.sha256`
+- `release/`：APK `z3-android720.apk`，校验值见 `version.json`
 
 ## 一键安装（主机侧）
 
@@ -16,4 +16,4 @@ sh installer-android720.sh --check
 sh installer-android720.sh
 ```
 
-APK 为 Release 中的 `z3-android720-<ver>.apk`（也可直接取本目录 `release/`）。
+当前 APK 位于 `release/z3-android720.apk`。

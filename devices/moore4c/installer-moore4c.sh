@@ -28,19 +28,16 @@ VERSION_JSON="$TMP/version.json"
 fetch "https://raw.githubusercontent.com/$G/$REF/devices/moore4c/version.json?t=$(date +%s)" "$VERSION_JSON"
 VER=$(sed -n 's/.*"version"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "$VERSION_JSON" | head -n 1)
 [ -n "$VER" ] || { echo 'Cannot read version from version.json'; exit 4; }
-FILE="z3-moore4c-$VER.tar.gz"
+FILE=z3-moore4c.tar.gz
+ASSET="z3-moore4c-$VER.tar.gz"
 TAG="v$(printf '%s' "$VER" | tr '+' '-')"
 echo "[*] Zero3 Moore 4c $VER ($FILE)"
-if [ "$CHECK" = 1 ]; then
-    echo "[+] Check complete; no installation performed."
-    exit 0
-fi
-# 固件包优先取分支 devices/moore4c/release/(不依赖 GitHub Release),失败再走 Release 资产。
+WANT=$(sed -n 's/^[[:space:]]*"sha256":[[:space:]]*"\([^"]*\)".*/\1/p' "$TMP/version.json")
+printf "%s\n" "$WANT" | grep -Eq "^[0-9a-f]{64}$" && [ "${#WANT}" = 64 ] || exit 4
 RAW="https://raw.githubusercontent.com/$G/$REF/devices/moore4c/release"
-fetch "$RAW/$FILE" "$TMP/$FILE" || fetch "$BASE/$TAG/$FILE" "$TMP/$FILE"
-fetch "$RAW/$FILE.sha256" "$TMP/$FILE.sha256" || fetch "$BASE/$TAG/$FILE.sha256" "$TMP/$FILE.sha256"
-WANT=$(awk '{print $1}' "$TMP/$FILE.sha256")
+fetch "$RAW/$FILE?sha=$WANT" "$TMP/$FILE" || fetch "$BASE/$TAG/$ASSET" "$TMP/$FILE"
 GOT=$(sha256sum "$TMP/$FILE" | awk '{print $1}')
 [ "$GOT" = "$WANT" ] || { echo 'SHA256 mismatch; abort.'; exit 5; }
+[ "$CHECK" = 1 ] && { echo "Checksum verified"; exit 0; }
 fetch "https://raw.githubusercontent.com/$G/$REF/devices/moore4c/install-inactive.sh?t=$(date +%s)" "$TMP/install-inactive.sh"
 sh "$TMP/install-inactive.sh" "$WANT" < "$TMP/$FILE"

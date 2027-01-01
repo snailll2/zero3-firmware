@@ -11,37 +11,37 @@
     "zero3": {
       "dir": "devices/zero3",
       "version": "devices/zero3/release/version.json",
-      "file": "z3-zero3-3.0.16+20270101.signed.tar.gz",
+      "file": "z3-zero3.signed.tar.gz",
       "size": 15333579,
       "sha256": "7d0cc1f4d8880f05bb2dfd8341cc4c66ee4b77584834c6a9206e9f0b9ea968cd",
-      "offline": "z3-zero3-3.0.16+20270101.signed.tar.gz",
+      "offline": "z3-zero3.signed.tar.gz",
       "offline_sha256": "7d0cc1f4d8880f05bb2dfd8341cc4c66ee4b77584834c6a9206e9f0b9ea968cd"
     },
     "zero3s": {
       "dir": "devices/zero3s",
       "version": "devices/zero3s/release/version.json",
-      "file": "z3-zero3s-3.0.16+20270101.tar.gz",
+      "file": "z3-zero3s.tar.gz",
       "size": 9249460,
       "sha256": "e079705993519510eb9a9aff9bb7044c4fc366aaabf5963854ef4605f28ad463"
     },
     "z6": {
       "dir": "devices/z6",
       "version": "devices/z6/version.json",
-      "file": "z3-z6-mtd4-3.0.7+20261229.img",
+      "file": "z3-z6-mtd4.img",
       "size": 10485760,
       "sha256": "789c62b6004a15c4d5a2ab6fb81f867dfffca780c309d78bd211d483d4695128"
     },
     "moore4c": {
       "dir": "devices/moore4c",
       "version": "devices/moore4c/version.json",
-      "file": "z3-moore4c-3.0.7+20261229.tar.gz",
+      "file": "z3-moore4c.tar.gz",
       "size": 7473459,
       "sha256": "27116755879a8e9f60733b7a517ddefa5d78afec4839042565a22d46b1ca337f"
     },
     "android720": {
       "dir": "devices/android720",
       "version": "devices/android720/version.json",
-      "file": "z3-android720-3.0.7+20261229.apk",
+      "file": "z3-android720.apk",
       "size": 71439624,
       "sha256": "341b05836ddf519c2432d0eb5413c5c684234564ebe5f3e0ebcaa9eac8fec3d4"
     }

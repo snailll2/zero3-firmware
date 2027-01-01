@@ -3,8 +3,8 @@
   "version": "3.0.16+20270101",
   "release_date": "2027-01-01",
   "installer": "installer-zero3s.sh",
-  "file": "z3-zero3s-3.0.16+20270101.tar.gz",
+  "file": "z3-zero3s.tar.gz",
   "size": 9249460,
   "sha256": "e079705993519510eb9a9aff9bb7044c4fc366aaabf5963854ef4605f28ad463",
-  "url": "https://raw.githubusercontent.com/snailll2/zero3-firmware/3.0/devices/zero3s/release/z3-zero3s-3.0.16+20270101.tar.gz"
+  "url": "https://raw.githubusercontent.com/snailll2/zero3-firmware/3.0/devices/zero3s/release/z3-zero3s.tar.gz"
 }

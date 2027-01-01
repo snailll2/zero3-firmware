@@ -12,11 +12,12 @@ base=/mnt/UDISK/zero3s
 tmp=$(mktemp -d /tmp/z3setup.XXXXXX)
 trap 'rm -rf "$tmp"' EXIT
 url=${Z3S_SOURCE:-https://raw.githubusercontent.com/snailll2/zero3-firmware/3.0/devices/zero3s/release}
-curl -fsSL --max-time 60 "$url/latest.txt" -o "$tmp/latest"
-read -r hash pkg extra <"$tmp/latest"
-[ -z "$extra" ] && printf '%s %s\n' "$hash" "$pkg" | grep -Eq '^[0-9a-f]{64} z3-zero3s-[0-9]+[.][0-9]+[.][0-9]+[+][0-9]{8}[.]tar[.]gz$' || fail "invalid Tina manifest"
+curl -fsSL --max-time 60 "$url/version.json?t=$(date +%s)" -o "$tmp/version.json"
+hash=$(sed -n 's/^[[:space:]]*"sha256":[[:space:]]*"\([^"]*\)".*/\1/p' "$tmp/version.json")
+pkg=z3-zero3s.tar.gz
+printf "%s\n" "$hash" | grep -Eq "^[0-9a-f]{64}$" && [ "${#hash}" = 64 ] || fail "invalid Tina manifest"
 echo "Zero3 S $pkg"
-curl -fsSL --max-time 180 "$url/$pkg" -o "$tmp/image"
+curl -fsSL --max-time 180 "$url/$pkg?sha=$hash" -o "$tmp/image"
 printf '%s  image\n' "$hash" | (cd "$tmp" && sha256sum -c -) || fail "image checksum"
 case ${1:-} in --check) echo "Board and image verified"; exit 0;; '') ;; *) fail "usage: installer-zero3s.sh [--check]";; esac
 if pidof zero3-supervisor >/dev/null || pidof zero3-ui >/dev/null; then fail "stop the running stack first"; fi

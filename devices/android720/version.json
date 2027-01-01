@@ -9,11 +9,10 @@
     "OTA 更新源与版本校验修复",
     "Android720 原生 UI 与高分辨率支持"
   ],
-  "file": "z3-android720-3.0.7+20261229.apk",
+  "file": "z3-android720.apk",
   "size": 71439624,
   "sha256": "341b05836ddf519c2432d0eb5413c5c684234564ebe5f3e0ebcaa9eac8fec3d4",
-  "sha256_file": "z3-android720-3.0.7+20261229.apk.sha256",
-  "url": "https://raw.githubusercontent.com/snailll2/zero3-firmware/3.0/devices/android720/release/z3-android720-3.0.7+20261229.apk",
+  "url": "https://raw.githubusercontent.com/snailll2/zero3-firmware/3.0/devices/android720/release/z3-android720.apk",
   "release_url": "https://github.com/snailll2/zero3-firmware/releases/download/v3.0.7-20261229/z3-android720-3.0.7+20261229.apk",
   "installer": "installer-android720.sh"
 }

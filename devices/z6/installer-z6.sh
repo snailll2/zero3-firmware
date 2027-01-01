@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Z6 panel (192.168.50.167) online upgrade: fetch the device's mtd4 update image
-# from the GitHub Release, push it to the device and apply it there.
+# from the 3.0 branch or a selected GitHub Release, push it to the device and apply it there.
 #
 #   upgrade-167.sh --latest          upgrade to the newest release with a Z6 image
 #   upgrade-167.sh --tag vX.Y.Z      upgrade to that release
@@ -43,7 +43,7 @@ adb_shell() { adb -s "$SERIAL" shell "$@"; }
 usage() {
     cat <<'USAGE'
 usage: upgrade-167.sh --latest | --tag TAG | --image FILE | --check
-  --latest         upgrade to the newest GitHub Release that has a Z6 image
+  --latest         upgrade to the current 3.0 branch image
   --tag TAG        upgrade to that release tag
   --image FILE     upgrade from a local image (FILE.sha256 or computed digest)
   --check          show the device version and the newest release asset
@@ -102,38 +102,6 @@ push_file() {  # push_file SRC DST [PORT]
 # --- release lookup ---------------------------------------------------------
 have_gh() { command -v gh >/dev/null 2>&1 && gh auth status >/dev/null 2>&1; }
 
-# latest_release_asset -> prints "<tag> <asset>" (newest non-prerelease with a Z6 image)
-latest_release_asset() {
-    local tags tag assets name
-    if have_gh; then
-        tags=$(gh release list -R "$REPO" --limit 40 --json tagName,isPrerelease,createdAt \
-            --jq '.[] | select(.isPrerelease|not) | .tagName')
-        [ -n "$tags" ] || return 1
-        while IFS= read -r tag; do
-            [ -n "$tag" ] || continue
-            assets=$(gh release view "$tag" -R "$REPO" --json assets --jq '.assets[].name' 2>/dev/null || true)
-            name=$(printf '%s\n' "$assets" | grep -E "^${ASSET_PREFIX}.*${ASSET_SUFFIX}\$" | head -1 || true)
-            if [ -n "$name" ]; then
-                printf '%s %s\n' "$tag" "$name"
-                return 0
-            fi
-        done <<< "$tags"
-        return 1
-    fi
-    curl_gh -H "Accept: application/vnd.github+json" \
-        "https://api.github.com/repos/$REPO/releases?per_page=40" | python3 -c '
-import json, sys
-pre, suf = sys.argv[1], sys.argv[2]
-for r in json.load(sys.stdin):
-    if r.get("prerelease") or r.get("draft"): continue
-    for a in r.get("assets", []):
-        n = a["name"]
-        if n.startswith(pre) and n.endswith(suf):
-            print(r["tag_name"], n); sys.exit(0)
-sys.exit(1)
-' "$ASSET_PREFIX" "$ASSET_SUFFIX"
-}
-
 curl_gh() {
     if [ -n "${GH_TOKEN:-}" ]; then
         curl -fsSL -H "Authorization: Bearer $GH_TOKEN" "$@"
@@ -155,27 +123,12 @@ for a in json.load(sys.stdin).get("assets", []):
 ' 2>/dev/null || true)
     fi
     name=$(printf '%s\n' "$assets" | grep -E "^${ASSET_PREFIX}.*${ASSET_SUFFIX}\$" | head -1 || true)
-    if [ -z "$name" ]; then
-        # Release 不可用时的回退: 读 3.0 分支 devices/z6/version.json 的 file 字段。
-        name=$(curl_gh -fsSL --connect-timeout 10 \
-            "https://raw.githubusercontent.com/$REPO/3.0/devices/z6/version.json" 2>/dev/null \
-            | python3 -c 'import json,sys; print(json.load(sys.stdin).get("file",""))' 2>/dev/null || true)
-    fi
     [ -n "$name" ] || return 1
     printf '%s\n' "$name"
 }
 
 download_asset() {  # download_asset TAG NAME DIR
     local tag="$1" name="$2" dir="$3"
-    # 分支 devices/z6/release/ 优先(不依赖 GitHub Release),失败再走 Release 资产。
-    if curl_gh -fL --connect-timeout 10 --max-time 900 \
-        -o "$dir/$name" "https://raw.githubusercontent.com/$REPO/3.0/devices/z6/release/$name" 2>/dev/null \
-        && [ -s "$dir/$name" ]; then
-        curl_gh -fL --max-time 60 -o "$dir/$name.sha256" \
-            "https://raw.githubusercontent.com/$REPO/3.0/devices/z6/release/$name.sha256" 2>/dev/null || true
-        return 0
-    fi
-    rm -f "$dir/$name"
     if have_gh; then
         gh release download "$tag" -R "$REPO" -p "$name" -p "$name.sha256" -D "$dir" --clobber 2>/dev/null \
             || gh release download "$tag" -R "$REPO" -p "$name" -D "$dir" --clobber
@@ -259,12 +212,17 @@ case "$MODE" in
         if [ "$MODE" = tag ]; then
             [ -n "$TAG" ] || die "--tag needs a value"
             name=$(release_asset_name "$TAG") || die "release $TAG has no ${ASSET_PREFIX}*${ASSET_SUFFIX} asset"
+            want_version="${name#$ASSET_PREFIX}"; want_version="${want_version%$ASSET_SUFFIX}"
         else
-            latest=$(latest_release_asset) || die "no release with a Z6 image found in $REPO"
-            read -r TAG name <<< "$latest"
-            [ -n "$TAG" ] && [ -n "$name" ] || die "no release with a Z6 image found in $REPO"
+            raw="https://raw.githubusercontent.com/$REPO/3.0/devices/z6"
+            latest=$(curl_gh -fsSL "$raw/version.json?t=$(date +%s)" | python3 -c '
+import json,re,sys
+m=json.load(sys.stdin)
+if m["file"]!="z3-z6-mtd4.img" or not re.fullmatch("[0-9a-f]{64}",m["sha256"]): sys.exit(1)
+print(m["version"],m["file"],m["sha256"])') || die "invalid Z6 version.json"
+            read -r want_version name expected <<< "$latest"
+            TAG=3.0
         fi
-        want_version="${name#$ASSET_PREFIX}"; want_version="${want_version%$ASSET_SUFFIX}"
         if [ "$MODE" = check ]; then
             echo "newest release: $TAG  asset: $name  version: $want_version"
             require_device
@@ -274,7 +232,12 @@ case "$MODE" in
         tmp=$(mktemp -d "${TMPDIR:-/tmp}/z6-upgrade.XXXXXX")
         trap 'rm -rf "$tmp"' EXIT
         echo "downloading $name from $REPO@$TAG ..."
-        download_asset "$TAG" "$name" "$tmp"
+        if [ "$MODE" = tag ]; then
+            download_asset "$TAG" "$name" "$tmp"
+        else
+            curl_gh -fsSL --max-time 900 "$raw/release/$name?sha=$expected" -o "$tmp/$name"
+            echo "$expected" >"$tmp/$name.sha256"
+        fi
         img="$tmp/$name"
         [ -f "$img" ] || die "download failed: $img"
         if [ -f "$img.sha256" ]; then want=$(awk '{print $1}' "$img.sha256")
