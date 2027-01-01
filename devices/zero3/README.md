@@ -4,7 +4,7 @@
 
 - `installer.sh`：设备端一键在线安装脚本（支持 `--check`、GitHub 代理）
 - `install.sh`：当前版本命令行安装器（已内嵌 payload SHA256）
-- `uninstall.sh`：卸载 Zero3，恢复安装前的原 2.0 启动钩子并移除 `/data/zero3`
+- `uninstall.sh`：卸载 Zero3，移除 `/data/zero3`，重启后进入原厂系统。请先备份配置、插件和授权，使用本目录最新脚本，避免使用旧安装 ZIP 内的卸载脚本。
 - `release/z3-zero3-<ver>.signed.tar.gz`：当前版本签名升级包（信封：payload + 签名）
 - `release/version.json`：当前版本清单（设备内 OTA 固定读取此路径；`version/release_date/file/size/md5/sig/notes` 与安装/离线包信息）
 

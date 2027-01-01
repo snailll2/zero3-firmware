@@ -1,7 +1,6 @@
 #!/bin/sh
-# Zero3 NX5 uninstaller: undo the Zero3 3.0 install and restore the pre-Zero3
-# boot hook (the original 2.0 `/data/bin/start_app.sh` symlink kept in the first
-# install backup), then remove the Zero3 tree.
+# Zero3 NX5: leave Sinit's stock /system/user startup intact.
+# Only rollback.sh restores the preceding application version.
 # Usage: sh uninstall.sh [--check] [--root /tmp/fixture] [--reboot]
 # The install ZIP ships this script next to install.sh; the 3.0 branch also
 # keeps it at devices/zero3/uninstall.sh.
@@ -32,40 +31,52 @@ if [ "$fixture" = 0 ]; then
 fi
 [ -d "$root" ] || fail "Missing root: $root"
 
-# The oldest install backup is the pre-Zero3 snapshot: it holds the original
-# files Zero3 replaced (bin/start_app.sh symlink in particular) and lists the
-# files the first install added. Later upgrades only add to that set, and the
-# whole Zero3 tree is removed below anyway.
-backup=''
+# Sinit always starts /system/user/start_app.sh. Its separate /data/bin
+# branch must not launch a saved 2.0 wrapper or a dangling 3.0 symlink.
+[ ! -L "$root/bin" ] && [ ! -L "$root/zero3" ] || fail "Unexpected directory link"
+[ -d "$root/zero3" ] || fail "No Zero3 installation"
+found=0
 for d in "$root"/zero3-backup.*; do
-    [ -f "$d/changed" ] || continue
-    if [ -z "$backup" ] || [ "$d" -ot "$backup" ]; then backup=$d; fi
+    if [ ! -L "$d" ] && [ -f "$d/changed" ]; then found=1; break; fi
 done
-[ -n "$backup" ] || fail "No Zero3 install backup found under $root/zero3-backup.*; cannot restore the original boot hook"
-count=$(wc -l < "$backup/changed" | tr -d ' ')
-echo "Zero3 uninstall: restore originals from $(basename "$backup"), remove $root/zero3"
+[ "$found" = 1 ] || fail "No Zero3 installation backup; nothing changed"
+if [ "$fixture" = 0 ]; then
+    [ -x /system/user/start_app.sh ] && [ -f /system/user/lingdong_app.sh ] ||
+        fail "Original system startup missing"
+fi
+for rel in productionTest bin/data_app.sh bin/start_app.sh; do
+    [ ! -d "$root/$rel" ] || fail "Unexpected directory: $rel"
+done
+echo "Restore stock startup and remove $root/zero3 including settings and credentials."
 if [ "$check" = 1 ]; then
-    echo "Plan: $count original/added paths from $(basename "$backup") + remove $root/zero3"
     echo 'Check passed; nothing changed.'
     exit 0
 fi
-while read -r rel; do
-    [ -n "$rel" ] || continue
-    case "$rel" in *..*|/*|*[!A-Za-z0-9_./+-]*) fail "Invalid backup path: $rel" ;; esac
-    if [ -L "$backup/files/$rel" ] || [ -f "$backup/files/$rel" ]; then
-        case "$rel" in */*) mkdir -p "$root/${rel%/*}" ;; esac
-        cp -a "$backup/files/$rel" "$root/$rel.restore"
-        mv -f "$root/$rel.restore" "$root/$rel"
-    else
-        rm -f "$root/$rel"
+saved=$(mktemp -d "$root/zero3-uninstall.XXXXXX")
+echo "Saved boot files: $saved"
+# Disarm factory test mode first. Never replay a version rollback journal here.
+for rel in productionTest bin/data_app.sh bin/start_app.sh; do
+    if [ -L "$root/$rel" ] || [ -f "$root/$rel" ]; then
+        mv "$root/$rel" "$saved/${rel##*/}"
     fi
-done <"$backup/changed"
-rm -rf "$root/zero3"
+done
 sync
-echo 'Zero3 removed; original 2.0 boot hook restored.'
+if [ ! -L "$root/nx5" ] && [ ! -L "$root/nx5/bin" ] &&
+   [ "$(readlink "$root/nx5/bin/nx5blpub" 2>/dev/null || :)" = /data/zero3/nx5/bin/nx5blpub ]; then
+    rm -f "$root/nx5/bin/nx5blpub"
+fi
+# Detach the live tree first so journal writes cannot race recursive removal.
+if [ -d "$root/zero3" ]; then
+    retired="$root/.zero3-uninstall.$$"
+    [ ! -e "$retired" ] && [ ! -L "$retired" ] || fail 'Removal path busy'
+    mv "$root/zero3" "$retired"
+    rm -rf "$retired"
+fi
+sync
+echo 'Zero3 removed; stock boot selected.'
 if [ "$reboot_after" = 1 ] && [ "$fixture" = 0 ]; then
-    echo 'Rebooting to the original 2.0 system.'
+    echo 'Rebooting to the original vendor system.'
     reboot
 else
-    echo 'Reboot to start the original 2.0 system.'
+    echo 'Reboot to start the original vendor system.'
 fi

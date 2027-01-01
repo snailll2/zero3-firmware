@@ -71,19 +71,19 @@ reboot
 签名升级包（`devices/zero3/release/z3-zero3-<ver>.signed.tar.gz`）检查并下载升级；
 2.0 设备继续使用 `main` 分支通道。
 
-### 卸载（恢复原 2.0）
+### 卸载 Zero3 并恢复原厂启动
 
-安装 ZIP 内与 `devices/zero3/` 都带 `uninstall.sh`（`--check` 只检查）：
+仅适用于 NX5。先备份配置、授权、凭据和插件。下载 [3.0 分支最新卸载脚本](devices/zero3/uninstall.sh)
+到设备的 `/tmp/uninstall.sh`。旧安装 ZIP 内的脚本可能恢复 2.0，请勿混用。
 
 ```sh
-sh uninstall.sh --check
-sh uninstall.sh          # 恢复安装前备份的 2.0 启动钩子并移除 /data/zero3
-reboot                   # 或 --reboot 自动重启
+sh /tmp/uninstall.sh --check
+sh /tmp/uninstall.sh --reboot
 ```
 
-卸载依据首次安装时生成的 `/data/zero3-backup.*/`（含原 `bin/start_app.sh` 等被替换文件
-和新增文件清单）：恢复原有文件、删除 Zero3 新增的文件与 `/data/zero3` 整树。若设备没有
-安装备份（例如非 `install.sh` 安装的机器），脚本会报错并保持不动。
+脚本移走 `/data/productionTest`、`/data/bin/start_app.sh` 和 `/data/bin/data_app.sh`，
+将启动文件保存在 `/data/zero3-uninstall.*`，再删除 `/data/zero3`。重启后由原厂系统接管。
+卸载不会刷写系统分区或清空原厂数据。缺少安装备份时停止操作。要回退到升级前的版本，请使用升级备份中的 `rollback.sh`。
 
 ## Zero3S（`devices/zero3s/`）
 
@@ -184,8 +184,6 @@ GitHub Release 资产。
 ## 回退与安全
 
 - 升级前导出配置并保留上一版安装包；保持供电稳定。
-- NX5 安装包内含 `uninstall.sh`（同 `devices/zero3/uninstall.sh`）：恢复首次安装备份里的
-  原 2.0 启动钩子并删除 Zero3；回退到上一版本用 `/data/zero3-backup.实际编号/rollback.sh`
-  （安装失败时自动回滚），临时回原厂界面用系统设置「立即切换」。
+- NX5 卸载后进入原厂系统。回退到上一版本用 `/data/zero3-backup.实际编号/rollback.sh`，临时回原厂界面用系统设置「立即切换」。
 - Zero3S 的 `install-zero3-release.sh --rollback [--backup PATH]` 可回退运行时镜像。
 - Z6 设备侧刷写失败自动回滚原 `/res` 镜像；Moore 4c 安装不触碰原启动器。

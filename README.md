@@ -82,8 +82,9 @@ sh devices/android720/installer-android720.sh
 
 ## 卸载
 
-`devices/zero3/uninstall.sh`（也打进了安装 ZIP）：恢复安装前备份的原 2.0 启动钩子，
-移除 `/data/zero3` 整树。`--check` 只检查不改动；执行后重启回到原厂系统。
+使用 [NX5 最新卸载脚本](devices/zero3/uninstall.sh) 移除 Zero3，重启后进入原厂系统。
+卸载会删除 `/data/zero3` 下的配置、插件、凭据和授权。请先备份，详见[卸载步骤](USAGE.md)。
+旧安装 ZIP 内的脚本可能恢复 2.0，请使用仓库中的最新版。
 
 ## 回退与安全
 
