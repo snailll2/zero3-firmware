@@ -30,3 +30,25 @@ sh install.sh
 - 终端输出的 `backup=` 指向原运行时、脚本和配置备份。保留备份直到完成重启验证。
 - 查看 `/tmp/zero3s/session.log` 排查启动异常。执行 `/etc/init.d/zero3s stop` 停止服务，创建 `/data/zero3s/disabled` 禁止下次自启。
 - [安装脚本](installer-zero3s.sh) 与 [Tina 整机包](release/zero3s-tina.tar.gz) 配套使用，见 [SHA256SUMS](SHA256SUMS)。旧版 version.json 和 install-zero3-release.sh 仅用于历史运行时镜像。请勿把 Tina 整机包交给旧 OTA 工具。
+
+## 卸载与重装
+
+仅适用于上方 Tina 安装方式。专用[卸载脚本](uninstall.sh)会停止 Zero3 S，恢复原厂界面并移除自启动服务和运行时。设置、插件、凭据和备份会保留，设备不会自动重启。
+
+先在设备终端运行以下命令，下载并校验脚本，只检查安装状态。
+
+```sh
+(
+set -eu
+umask 077
+D=$(mktemp -d /tmp/z3remove.XXXXXX)
+cd "$D"
+U=https://raw.githubusercontent.com/snailll2/zero3-firmware/3.0/devices/zero3s
+curl --cacert /data/zero3s/runtime/share/zero3/cacert.pem -fsSL --max-time 60 "$U/uninstall.sh" -o uninstall.sh
+echo 'a77e236683f118dbad7104a277021a58e994bceb12836af73013388e03c58c4f  uninstall.sh' | sha256sum -c -
+sh uninstall.sh --check
+echo "确认卸载时执行 sh $D/uninstall.sh"
+)
+```
+
+确认目标无误后，执行最后一行输出的命令。卸载后可重启验证原厂界面。需要重装时，重新执行本页的安装命令。
