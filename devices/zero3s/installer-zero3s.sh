@@ -13,7 +13,10 @@ tmp=$(mktemp -d /tmp/z3setup.XXXXXX)
 trap 'rm -rf "$tmp"' EXIT
 url=${Z3S_SOURCE:-https://raw.githubusercontent.com/snailll2/zero3-firmware/3.0/devices/zero3s/release}
 curl -fsSL --max-time 60 "$url/version.json?t=$(date +%s)" -o "$tmp/version.json"
-hash=$(sed -n 's/^[[:space:]]*"sha256":[[:space:]]*"\([^"]*\)".*/\1/p' "$tmp/version.json")
+# 通道 version.json 同时服务设备 OTA(签名信封清单)与整机装机:整机包校验值
+# 固定放 tina_sha256;旧版通道(裸 sha256 字段)仍兼容。
+hash=$(sed -n 's/.*"tina_sha256":[[:space:]]*"\([0-9a-f]\{64\}\)".*/\1/p' "$tmp/version.json" | head -n 1)
+[ -n "$hash" ] || hash=$(sed -n 's/^[[:space:]]*"sha256":[[:space:]]*"\([0-9a-f]\{64\}\)".*/\1/p' "$tmp/version.json" | head -n 1)
 pkg=z3-zero3s.tar.gz
 printf "%s\n" "$hash" | grep -Eq "^[0-9a-f]{64}$" && [ "${#hash}" = 64 ] || fail "invalid Tina manifest"
 echo "Zero3 S $pkg"

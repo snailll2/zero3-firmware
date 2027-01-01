@@ -11,7 +11,45 @@ def member(t,name,limit=32*1024**2):
 def require(ok,label):
     if not ok: raise ValueError(label)
 index=json.loads((root/'version.json').read_text())
-names={'zero3': 'z3-zero3.signed.tar.gz', 'zero3s': 'z3-zero3s.tar.gz', 'android720': 'z3-android720.apk', 'moore4c': 'z3-moore4c.tar.gz', 'z6': 'z3-z6-mtd4.img'}
+names={'zero3': 'z3-zero3.signed.tar.gz', 'android720': 'z3-android720.apk', 'moore4c': 'z3-moore4c.tar.gz', 'z6': 'z3-z6-mtd4.img'}
+# Zero3 S: release/version.json is the device OTA manifest (signed envelope,
+# same contract as zero3); the legacy Tina bundle ships alongside with its
+# hash in tina_sha256 for installer-zero3s.sh provisioning.
+s3=root/'devices/zero3s'
+srel=s3/'release'
+smeta=json.loads((srel/'version.json').read_text())
+sfile=smeta['file']
+require(sfile.endswith('.signed.tar.gz'),'zero3s channel manifest is not an OTA envelope')
+senv=srel/sfile
+require(senv.is_file() and not senv.is_symlink(),senv)
+sdata=senv.read_bytes(); ssha=digest(sdata)
+require(len(sdata)<=33554432,senv)
+require({p.name for p in srel.iterdir()} <= {sfile,smeta.get('tina_file','z3-zero3s.tar.gz'),'cacert.pem','version.json'},srel)
+with tarfile.open(fileobj=io.BytesIO(sdata),mode='r:gz') as t:
+    spayload=member(t,'payload.tar.gz')
+    simeta=json.loads(member(t,'version.json',65536))
+require(simeta['version']==smeta['version'] and simeta['size']==len(spayload) and simeta['md5']==hashlib.md5(spayload).hexdigest(),'zero3s signed metadata mismatch')
+with tempfile.TemporaryDirectory() as tmp:
+    d=Path(tmp)
+    (d/'sig').write_bytes(bytes.fromhex(smeta['sig']))
+    (d/'msg').write_text(''.join(f'{k}={smeta[k]}\n' for k in ('version','release_date','size','md5')))
+    subprocess.run(['openssl','pkeyutl','-verify','-pubin','-inkey',root/'tools/nx5-public.pem','-rawin','-in',d/'msg','-sigfile',d/'sig'],check=True)
+with tarfile.open(fileobj=io.BytesIO(spayload),mode='r:gz') as inner:
+    sboard=json.loads(member(inner,'DEPLOY-METADATA.json',65536))
+    require(sboard['model']=='zero3-zero3s' and sboard['version']==smeta['version'] and sboard.get('storage_layout')==3,'wrong zero3s payload')
+    require(member(inner,'deploy_runtime.sh',32768) and member(inner,'DEPLOY-FILES',1048576),'zero3s payload members')
+    require(member(inner,'zero3s/test/release-version',4096)==(smeta['version']+'\n').encode(),'zero3s version marker')
+tina=smeta.get('tina_file')
+if tina:
+    tinap=srel/tina
+    require(tinap.is_file(),'tina bundle missing')
+    require(digest(tinap.read_bytes())==smeta.get('tina_sha256'),'tina bundle hash mismatch')
+smeta.update(archive_sha256=ssha,payload_sha256=digest(spayload))
+write(srel/'version.json',smeta)
+index['devices']['zero3s']=dict(dir='devices/zero3s',version='devices/zero3s/release/version.json',file=sfile,size=smeta['size'],sha256=ssha)
+checks=['installer-zero3s.sh','release/'+sfile,'release/'+tina,'release/cacert.pem','uninstall.sh']
+(s3/'SHA256SUMS').write_text(''.join(digest((s3/n).read_bytes())+'  '+n+'\n' for n in checks))
+print('zero3s',smeta['version'],ssha)
 for device,file in names.items():
     base=root/'devices'/device
     rel=base/'release'
