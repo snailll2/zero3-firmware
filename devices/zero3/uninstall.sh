@@ -39,7 +39,13 @@ found=0
 for d in "$root"/zero3-backup.*; do
     if [ ! -L "$d" ] && [ -f "$d/changed" ]; then found=1; break; fi
 done
-[ "$found" = 1 ] || fail "No Zero3 installation backup; nothing changed"
+# A low-space OTA may have reclaimed every previous journal.
+if [ "$found" != 1 ]; then
+    [ -s "$root/zero3/test/release-version" ] && [ -x "$root/zero3/runtime/bin/zero3-ui" ] &&
+        [ -f "$root/bin/start_app.sh" ] && [ ! -L "$root/bin/start_app.sh" ] &&
+        grep -Fq '/data/zero3/bin/start_app.sh' "$root/bin/start_app.sh" ||
+        fail "No confirmed Zero3 installation; nothing changed"
+fi
 if [ "$fixture" = 0 ]; then
     [ -x /system/user/start_app.sh ] && [ -f /system/user/lingdong_app.sh ] ||
         fail "Original system startup missing"

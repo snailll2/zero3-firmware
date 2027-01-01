@@ -1,21 +1,18 @@
 {
-  "version": "3.0.16+20270101",
-  "release_date": "2027-01-01",
+  "version": "3.0.17+20270102",
+  "release_date": "2027-01-02",
   "notes": [
-    "NX5 并行启动，保留原厂网络服务",
-    "升级保留 2.0 配置与回退文件",
-    "卸载后恢复原厂系统",
-    "本包不含插件，升级保留已安装插件"
+    "OTA 自动按需清理历史安装回滚备份"
   ],
   "devices": {
     "zero3": {
       "dir": "devices/zero3",
       "version": "devices/zero3/release/version.json",
       "file": "z3-zero3.signed.tar.gz",
-      "size": 15333579,
-      "sha256": "7d0cc1f4d8880f05bb2dfd8341cc4c66ee4b77584834c6a9206e9f0b9ea968cd",
+      "size": 15334670,
+      "sha256": "a2c7bb4c0445800c6311d99f8065220d7ab9836520108a4a30587dc4b7f6c850",
       "offline": "z3-zero3.signed.tar.gz",
-      "offline_sha256": "7d0cc1f4d8880f05bb2dfd8341cc4c66ee4b77584834c6a9206e9f0b9ea968cd"
+      "offline_sha256": "a2c7bb4c0445800c6311d99f8065220d7ab9836520108a4a30587dc4b7f6c850"
     },
     "zero3s": {
       "dir": "devices/zero3s",

@@ -1,23 +1,20 @@
 {
-  "version": "3.0.16+20270101",
-  "release_date": "2027-01-01",
+  "version": "3.0.17+20270102",
+  "release_date": "2027-01-02",
   "file": "z3-zero3.signed.tar.gz",
-  "size": 15435746,
-  "md5": "87c1c0392991a6a9c9330075d067833c",
-  "sig": "a3585eab6a76c201eb16d1709d5640e1612462427649c2afe8fe51be76983724d537915d7b580ec1b355d5ac021fcf3802a65b9a08ed91be6cf96a7b96e0b506",
+  "size": 15437112,
+  "md5": "961afe54faefcd0825152e1935f7756c",
+  "sig": "6eca7483e5b12df69b101c225b56af98efeacae847e1072b70e20509b150e7f09e6fe44c9502dbd264dc4cf5fbaf93aa0eb6b2a4b43784a3fbfe47c938c3d10a",
   "notes": [
-    "NX5 并行启动，保留原厂网络服务",
-    "升级保留 2.0 配置与回退文件",
-    "卸载后恢复原厂系统",
-    "本包不含插件，升级保留已安装插件"
+    "OTA 自动按需清理历史安装回滚备份"
   ],
-  "archive_sha256": "7d0cc1f4d8880f05bb2dfd8341cc4c66ee4b77584834c6a9206e9f0b9ea968cd",
-  "payload_sha256": "3736aa8f6973c37219f575e9ab12affae6b7768d5c0780ae29b5192e30bae4f1",
+  "archive_sha256": "a2c7bb4c0445800c6311d99f8065220d7ab9836520108a4a30587dc4b7f6c850",
+  "payload_sha256": "fe14a8d21dae638f53c84950dd533cda26401f0a34abc9caadcdaf2a96be8323",
   "device": "zero3",
   "offline": {
     "file": "z3-zero3.signed.tar.gz",
-    "size": 15333579,
-    "sha256": "7d0cc1f4d8880f05bb2dfd8341cc4c66ee4b77584834c6a9206e9f0b9ea968cd"
+    "size": 15334670,
+    "sha256": "a2c7bb4c0445800c6311d99f8065220d7ab9836520108a4a30587dc4b7f6c850"
   },
   "installer": "installer.sh",
   "install_script": "install.sh",
