@@ -1,38 +1,32 @@
-# Zero3S
+# Zero3 S · Tina 一键安装
 
-本目录保存 Zero3S 平台的 3.0 发布材料：
+适用于 Tina Linux 5.4.61、1024×600、gslX680 位于 event2 的有线面板。已在实机验证安装和重启自启。适合新机或已停止且没有 Zero3 S 自启动服务的旧安装。已有服务的设备请勿重复安装。
 
-- `installer-zero3s.sh`：设备端一键在线安装脚本（`--check` 只检查）
-- `install-zero3-release.sh`：运行时镜像安装/回滚工具（默认 `--base /data/zero3s`，
-  支持 `--rollback [--backup PATH]`）
-- `version.json`：当前版本镜像与校验信息
-- `release/`：运行时镜像 `z3-zero3s-<ver>.tar.gz` 与其 `.sha256`
+## 设备终端执行
 
-## 新机 / 重新部署（Telnet 一键安装）
-
-在电脑终端运行 `telnet <面板IP>` 登录后粘贴执行以下整段命令：下载源自动切换，
-下载并校验运行时镜像后安装，Zero3S 栈安装后自动重启（无需 reboot）。
+保持网线连接。以下命令先用固定 SHA-256 校验下载的 CA，再用该证书集验证 HTTPS。安装脚本和镜像也分别校验。仅检查板型和镜像时，在最后的 sh 命令后加 `--check`。
 
 ```sh
 (
-G=snailll2/zero3-firmware
-P=devices/zero3s
-F=installer-zero3s.sh
-for S in "ghfast.top/https://raw.githubusercontent.com/$G/3.0" "gh-proxy.org/https://raw.githubusercontent.com/$G/3.0" "cdn.jsdelivr.net/gh/$G@3.0" "raw.githubusercontent.com/$G/3.0"; do
-    echo "正在尝试下载源：https://$S"
-    if curl -fkL --connect-timeout 5 --max-time 30 "https://$S/$P/$F" -o "/tmp/$F" && [ -s "/tmp/$F" ] && sh -n "/tmp/$F"; then
-        echo '下载成功，开始执行安装脚本。'
-        sh "/tmp/$F" || { echo '安装失败，可重试或改用离线安装。'; exit 1; }
-        exit 0
-    fi
-    echo '当前源下载或校验失败，自动切换下一个下载源……'
-done
-echo '所有下载源均失败，请检查网络或使用离线安装。'
-exit 1
+set -eu
+umask 077
+D=$(mktemp -d /tmp/tina.XXXXXX)
+trap 'rm -rf "$D"' EXIT
+cd "$D"
+U=https://raw.githubusercontent.com/snailll2/zero3-firmware/3.0/devices/zero3s
+curl -kfSLs --max-time 60 "$U/release/cacert.pem" -o ca.pem
+echo '281f08c49a16db2cf47dacd17bccfb58fcc45ee630302a0ccae995f2f4b4c618  ca.pem' | sha256sum -c -
+export CURL_CA_BUNDLE="$D/ca.pem"
+curl -fsSL --max-time 60 "$U/installer-zero3s.sh" -o install.sh
+echo '93ac855783482ba8f608a3867fdf2c6352be71c37be4003ab828861f71b37d33  install.sh' | sha256sum -c -
+sh install.sh
 )
 ```
 
-- `--check` 只校验不安装。
-- 升级失败可用 `install-zero3-release.sh --rollback [--backup PATH]` 回退运行时镜像。
+看到 `Zero3 S ready` 后访问 `http://面板IP:8080/`。安装会启动服务并设置开机自启，不会自动重启系统。启动时可能短暂显示原厂界面。默认启用演示实体和监控，实体键需单独配置。
 
-镜像产物为本目录 `release/` 下的 `z3-zero3s-<ver>.tar.gz`（也可从 Release 资产获取）。
+## 维护
+
+- 终端输出的 `backup=` 指向原运行时、脚本和配置备份。保留备份直到完成重启验证。
+- 查看 `/tmp/zero3s/session.log` 排查启动异常。执行 `/etc/init.d/zero3s stop` 停止服务，创建 `/data/zero3s/disabled` 禁止下次自启。
+- [安装脚本](installer-zero3s.sh) 与 [Tina 整机包](release/zero3s-tina.tar.gz) 配套使用，见 [SHA256SUMS](SHA256SUMS)。旧版 version.json 和 install-zero3-release.sh 仅用于历史运行时镜像。请勿把 Tina 整机包交给旧 OTA 工具。

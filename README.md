@@ -13,7 +13,7 @@
 布局保留，安装失败自动回滚本次改动。
 
 - Zero3 / NX5（设备侧，装完重启进 Zero3）：[devices/zero3/README.md](devices/zero3/README.md)
-- Zero3S（设备侧，装完栈自动重启）：[devices/zero3s/README.md](devices/zero3s/README.md)
+- Zero3S（Tina 设备端安装并启动服务）：[devices/zero3s/README.md](devices/zero3s/README.md)
 - Moore 4c（设备侧，装为 inactive 副本）：[devices/moore4c/README.md](devices/moore4c/README.md)
 - Z6（主机侧 adb）：[devices/z6/README.md](devices/z6/README.md)
 - Android 720（主机侧 adb）：[devices/android720/README.md](devices/android720/README.md)
@@ -26,7 +26,7 @@
 | 目录 | 设备 | 主要产物 |
 | --- | --- | --- |
 | [`devices/zero3/`](devices/zero3/) | Zero3 / NX5 1024×600（Linkdora） | `installer.sh`、`install.sh`、`uninstall.sh`、`release/`（签名升级包 + `version.json`） |
-| [`devices/zero3s/`](devices/zero3s/) | Zero3S | `installer-zero3s.sh`、`install-zero3-release.sh`、`version.json`、`release/`（固件包 + sha256） |
+| [`devices/zero3s/`](devices/zero3s/) | Zero3S | `installer-zero3s.sh`、`release/zero3s-tina.tar.gz`、`SHA256SUMS` |
 | [`devices/z6/`](devices/z6/) | Z6 | `installer-z6.sh`、`z6-update.sh`、`version.json`、`release/`（mtd4 镜像 + sha256） |
 | [`devices/moore4c/`](devices/moore4c/) | Moore 4c | `installer-moore4c.sh`、`install-inactive.sh`、`version.json`、`release/`（固件包 + sha256） |
 | [`devices/android720/`](devices/android720/) | Android 720 | `installer-android720.sh`、`version.json`、`release/`（APK + sha256） |
@@ -57,9 +57,7 @@ GitHub Release 资产只作为下载页与回退源。插件 `.z3pkg` 不在本�
 sh devices/zero3/installer.sh --check
 sh devices/zero3/installer.sh
 
-# 设备侧（Zero3S）：
-sh devices/zero3s/installer-zero3s.sh --check
-sh devices/zero3s/installer-zero3s.sh
+# Zero3S 设备端请使用 devices/zero3s/README.md 的证书校验和安装命令
 
 # 主机侧（Z6，adb）：
 sh devices/z6/installer-z6.sh --check

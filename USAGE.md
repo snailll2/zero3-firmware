@@ -87,39 +87,7 @@ reboot                   # 或 --reboot 自动重启
 
 ## Zero3S（`devices/zero3s/`）
 
-### 新机 / 重新部署（Telnet 一键安装）
-
-在电脑终端 `telnet <面板IP>` 登录后粘贴执行（下载源自动切换；安装后 Zero3S 栈
-自动重启，无需 reboot）：
-
-```sh
-(
-G=snailll2/zero3-firmware
-P=devices/zero3s
-F=installer-zero3s.sh
-for S in "ghfast.top/https://raw.githubusercontent.com/$G/3.0" "gh-proxy.org/https://raw.githubusercontent.com/$G/3.0" "cdn.jsdelivr.net/gh/$G@3.0" "raw.githubusercontent.com/$G/3.0"; do
-    echo "正在尝试下载源：https://$S"
-    if curl -fkL --connect-timeout 5 --max-time 30 "https://$S/$P/$F" -o "/tmp/$F" && [ -s "/tmp/$F" ] && sh -n "/tmp/$F"; then
-        echo '下载成功，开始执行安装脚本。'
-        sh "/tmp/$F" || { echo '安装失败，可重试或改用离线安装。'; exit 1; }
-        exit 0
-    fi
-    echo '当前源下载或校验失败，自动切换下一个下载源……'
-done
-echo '所有下载源均失败，请检查网络或使用离线安装。'
-exit 1
-)
-```
-
-### 命令行
-
-```sh
-sh devices/zero3s/installer-zero3s.sh --check
-sh devices/zero3s/installer-zero3s.sh
-```
-
-设备端下载 `z3-zero3s-<ver>.tar.gz` 并以其 `.sha256` 校验后调用
-`install-zero3-release.sh --base /data/zero3s --image ...`。
+请按 [Tina 安装说明](devices/zero3s/README.md) 校验证书和安装脚本。整机包包含运行时、插件、默认配置及 procd 服务，适合首次安装或修复尚未启用自启动服务的设备。
 
 ## Z6（`devices/z6/`）
 
