@@ -18,12 +18,16 @@ curl -kfSLs --max-time 60 "$U/release/cacert.pem" -o ca.pem
 echo '281f08c49a16db2cf47dacd17bccfb58fcc45ee630302a0ccae995f2f4b4c618  ca.pem' | sha256sum -c -
 export CURL_CA_BUNDLE="$D/ca.pem"
 curl -fsSL --max-time 60 "$U/installer-zero3s.sh" -o install.sh
-echo '93ac855783482ba8f608a3867fdf2c6352be71c37be4003ab828861f71b37d33  install.sh' | sha256sum -c -
+echo 'bbe46f60ae351a8809cbc5006f4baf22da686d6f4b3a503df27976c2a58f20b1  install.sh' | sha256sum -c -
 sh install.sh
 )
 ```
 
-看到 `Zero3 S ready` 后访问 `http://面板IP:8080/`。安装会启动服务并设置开机自启，不会自动重启系统。启动时可能短暂显示原厂界面。默认启用演示实体和监控，实体键需单独配置。
+看到 `Zero3 S ready` 后访问 `http://面板IP:8080/`。安装会启动服务并设置开机自启，不会自动重启系统。开机时 Zero3 先绘制首页，Web 单独等待有线 IPv4。原厂网络服务继续运行，启动脚本会在检测到原厂界面进程后暂停它。默认启用演示实体和监控，实体键需单独配置。
+
+## 启动验证
+
+查看 `/tmp/zero3s/boot.log`。时间为开机后的秒数，`first frame` 表示首帧已写入屏幕缓冲区，`web LAN ready` 表示有线地址已就绪。R528 实机两次重启的首帧时间为 16.84 秒和 17.78 秒，Web 联网约 44 秒。具体时间取决于设备和网络。
 
 ## 维护
 

@@ -13,7 +13,7 @@ tmp=$(mktemp -d /tmp/z3setup.XXXXXX)
 trap 'rm -rf "$tmp"' EXIT
 url=${Z3S_SOURCE:-https://raw.githubusercontent.com/snailll2/zero3-firmware/3.0/devices/zero3s/release}
 curl -fsSL --max-time 180 "$url/zero3s-tina.tar.gz" -o "$tmp/image"
-echo '4f6feb18d635ab66f3921473f138c0a5903f28bd40d294cccc501112f79b951f  image' | (cd "$tmp" && sha256sum -c -) || fail "image checksum"
+echo 'e079705993519510eb9a9aff9bb7044c4fc366aaabf5963854ef4605f28ad463  image' | (cd "$tmp" && sha256sum -c -) || fail "image checksum"
 case ${1:-} in --check) echo "Board and image verified"; exit 0;; '') ;; *) fail "usage: installer-zero3s.sh [--check]";; esac
 if pidof zero3-supervisor >/dev/null || pidof zero3-ui >/dev/null; then fail "stop the running stack first"; fi
 [ ! -e /etc/init.d/zero3s ] && [ ! -L /etc/rc.d/S99zero3s ] && [ ! -e /etc/rc.d/S99zero3s ] || fail "existing service"
