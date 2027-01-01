@@ -1,30 +1,29 @@
 {
-  "version": "3.0.12+20270101",
+  "version": "3.0.13+20270101",
   "release_date": "2027-01-01",
-  "file": "z3-zero3-3.0.12+20270101.signed.tar.gz",
-  "size": 15432919,
-  "md5": "f8854c666e445f82ca402c215e071981",
-  "sig": "8d134ff0ffe4efc913de878c22ce3d3b340af388e2822f9d05c192154d3817dc0b5dad2da9d58ea4669b1e154ed5cc3d425e4f7303687777007fd993a87e1c09",
+  "file": "z3-zero3-3.0.13+20270101.signed.tar.gz",
+  "size": 15433074,
+  "md5": "91523b6bbe522b4c503070c498cce710",
+  "sig": "8e549a79a92d4ea5f3047f68e6f036496517a8fa3a517bcb3999ff4a81d9d9fa853c502d2f9fdfa1a15542e626928ef6fe50dc5c192b9fb7852f933c5cf8540e",
   "notes": [
-    "状态栏时钟跟随时区（重启后立即生效）",
-    "系统设置新增时区（UTC 偏移）",
-    "修复装包后运行时重启丢失环境",
-    "修复 Web 离线与在线升级解包"
+    "修复安装或卸载插件重启运行环境后屏幕持续黑屏的问题",
+    "恢复已保存的亮度并保留主动息屏状态",
+    "在线安装流式解包，降低内存峰值"
   ],
-  "release_tag": "v3.0.12-20270101",
+  "release_tag": "v3.0.13-20270101",
   "device": "zero3",
   "install": {
-    "file": "z3-zero3-3.0.12+20270101-install.zip",
-    "size": 15344365,
-    "sha256": "37ee052b6a8e7422afc5c1857e83880e6e7987252571a8c12f7b2c390b6739e1"
+    "file": "z3-zero3-3.0.13+20270101-install.zip",
+    "size": 15347631,
+    "sha256": "94dbf47925ae010d28a6dd8fa29b86a37db726b7858e6c3c372ec2aafac0c1d3"
   },
   "offline": {
-    "file": "z3-zero3-3.0.12+20270101.signed.tar.gz",
-    "size": 15331488,
-    "sha256": "ec853720e3879a63b8cebd7e133de6b1a0456dbaa37b2ec819d3000c420cde9e"
+    "file": "z3-zero3-3.0.13+20270101.signed.tar.gz",
+    "size": 15330666,
+    "sha256": "e3a157155976f2bcbc08d992c22564ae50d000c12cafdef34d1dbdff3c8c959e"
   },
   "installer": "installer.sh",
   "install_script": "install.sh",
   "uninstall": "uninstall.sh",
-  "package": "release/z3-zero3-3.0.12+20270101.signed.tar.gz"
+  "package": "release/z3-zero3-3.0.13+20270101.signed.tar.gz"
 }

@@ -6,9 +6,9 @@ here=$(CDPATH= cd "$(dirname "$0")" && pwd)
 root=/data
 check=0
 fixture=0
-ver='3.0.12+20270101'
+ver='3.0.13+20270101'
 archive="$here/release/z3-zero3-$ver.signed.tar.gz"
-expected='565a68b4158feab78843feac3145654ea278b8b60fd82dd95862f066db763725'
+expected='1ffda2a415fe71a0ddc12d5dbebeb03514d921e5713c467e8ec9eb64dd6c8a65'
 work=
 wrapped=0
 # Keep only the signed archive on tmpfs. Verify the complete inner stream
