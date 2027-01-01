@@ -1,12 +1,42 @@
 # 零洞 Zero3 UI · 固件发布仓
 
+**[进入 Zero3 3.0 发布分支](https://github.com/snailll2/zero3-firmware/tree/3.0)** · [NX5 3.0.12 下载与更新记录](https://github.com/snailll2/zero3-firmware/releases/tag/v3.0.12-20270101) · [插件商店](https://github.com/snailll2/zero3-plugins) · [开发 SDK](https://github.com/snailll2/zero3-plugins/tree/main/sdk)
+
+本仓库按版本分支发布固件。使用 **3.0** 请先选择下方机型。继续使用 **2.0** 请查看[本页的 2.0 安装与升级](#20-安装与升级)。两个版本的安装脚本和升级包请勿混用。
+
+## 3.0 更新了什么
+
+| 变化 | 使用方式 |
+| --- | --- |
+| 功能按需安装 | NX5 从 3.0.12 起不再内置插件包。新装后进入 Web 工作台的插件商店，按需安装 Home Assistant、米家、实体卡片、监控看板等插件。 |
+| 数据与界面分开 | 数据源插件接入设备并提供实体、状态与控制动作。界面插件注册可用组件。以灯光为例，先接入 HA 或米家，在屏幕编辑器中添加实体卡片，再在卡片属性中绑定灯光实体。 |
+| 统一工作台 | 在插件中心管理安装、卸载和配置。插件可声明独立的 Web 功能入口，只有设置项的插件在插件设置中操作。 |
+| 多机型发布 | 各机型分别提供安装说明与版本清单。NX5 的 3.0.12 还新增时区设置，修复状态栏时钟、装包后运行环境丢失及 Web 升级解包问题。 |
+
+### 选择机型并安装
+
+- [Zero3 / NX5](https://github.com/snailll2/zero3-firmware/tree/3.0/devices/zero3) · [Zero3S](https://github.com/snailll2/zero3-firmware/tree/3.0/devices/zero3s) · [Moore 4c](https://github.com/snailll2/zero3-firmware/tree/3.0/devices/moore4c)
+- [Z6](https://github.com/snailll2/zero3-firmware/tree/3.0/devices/z6) · [Android 720](https://github.com/snailll2/zero3-firmware/tree/3.0/devices/android720)
+
+升级前请备份配置并核对机型。NX5 新装或重新部署请按机型说明操作。使用 Web 离线升级时，在「配置备份与升级 → 离线升级」上传匹配的 `.signed.tar.gz`。其他机型请以各自目录中的版本为准。
+
+### 插件与 SDK 如何配合
+
+1. **声明功能**。下载 [SDK](https://github.com/snailll2/zero3-plugins/tree/main/sdk)，参考[插件示例](https://github.com/snailll2/zero3-plugins/tree/main/examples)，用 `plugin.json` 描述插件标识、版本、目标平台和提供的功能。开发普通插件可直接使用 SDK，无需编译整套固件。
+2. **开发与打包**。用 SDK 的 `tools/z3` 创建项目、校验声明、构建 `.z3pkg`。SDK 2.0 支持纯前端、纯后端及前后端混合开发。多文件包要求设备支持 `bundle_v1`，并按 SDK 说明签名。
+3. **安装与分发**。本地测试可通过插件中心离线安装。普通服务和设置类插件可按 SDK 规则使用未签名离线包，经设备校验并由用户确认。公开商店只收录签名包。商店通过[在线索引](https://raw.githubusercontent.com/snailll2/zero3-plugins/main/catalog.json)获取插件列表，设备安装前检查包格式、架构、签名要求与依赖。
+
+---
+
+## 2.0 固件与使用说明
+
 本仓为固件发布仓，仅维护设备安装包、升级文件、安装脚本和使用说明。源码、构建工具及开发文档在源码仓维护。
 
 适用于 **NX5 / Zero3 /Zero3S· 1024 × 600 触屏面板**。基于 LVGL 9.6 与 Linux，将 Home Assistant、米家、可编排桌面、场景和 Web 管理整合到一块屏幕中，日常运行无需连接电脑。
 
-当前正式版 **2.0.68** · 更新说明见 [本版记录](docs/releases/2.0.68.md)。
+2.0 分支正式版 **2.0.68** · 更新说明见 [本版记录](docs/releases/2.0.68.md)。
 
-[下载正式版](https://github.com/snailll2/zero3-firmware/releases/latest) · [2.0 使用手册](USAGE.md) · [版本与升级验证](https://github.com/snailll2/zero3-firmware/blob/main/docs/releases/2.0.68.md)
+[下载正式版](https://github.com/snailll2/zero3-firmware/releases/tag/v2.0.68-20261229) · [2.0 使用手册](USAGE.md) · [版本与升级验证](https://github.com/snailll2/zero3-firmware/blob/main/docs/releases/2.0.68.md)
 
 ## 2.0 能做什么
 
@@ -40,9 +70,9 @@
 <tr><td><a href="docs/screenshots/2.0.5/web-layout.jpg"><img src="docs/screenshots/2.0.5/web-layout.jpg" alt="2.0.5 屏幕布局设计器" width="340"></a></td><td><a href="docs/screenshots/2.0.5/web-upgrade.jpg"><img src="docs/screenshots/2.0.5/web-upgrade.jpg" alt="2.0.5 Web 在线与签名离线升级" width="340"></a></td></tr>
 </table>
 
-## 安装与升级
+## 2.0 安装与升级
 
-在 [正式发布页](https://github.com/snailll2/zero3-firmware/releases/latest) 根据用途选择文件：
+在 [正式发布页](https://github.com/snailll2/zero3-firmware/releases/tag/v2.0.68-20261229) 根据用途选择文件：
 
 | 用途 | 文件与步骤 |
 | --- | --- |
