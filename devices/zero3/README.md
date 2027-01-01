@@ -26,9 +26,6 @@ for S in "ghfast.top/https://raw.githubusercontent.com/$G/3.0" "gh-proxy.org/htt
     if curl -fkL --connect-timeout 5 --max-time 30 "https://$S/devices/zero3/installer.sh" -o /tmp/installer.sh && [ -s /tmp/installer.sh ] && sh -n /tmp/installer.sh; then
         echo '下载成功，开始执行安装脚本。'
         sh /tmp/installer.sh || { echo '安装失败，可重试或改用离线安装。'; exit 1; }
-        sync
-        echo '安装完成，正在重启进入 Zero3……'
-        reboot
         exit 0
     fi
     echo '当前源下载或校验失败，自动切换下一个下载源……'

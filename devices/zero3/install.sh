@@ -10,7 +10,16 @@ ver='3.0.12+20270101'
 archive="$here/release/z3-zero3-$ver.signed.tar.gz"
 expected='565a68b4158feab78843feac3145654ea278b8b60fd82dd95862f066db763725'
 work=
-unwrap=
+wrapped=0
+# Keep only the signed archive on tmpfs. Verify the complete inner stream
+# before extracting anything, then verify individual staged files as usual.
+payload() {
+    if [ "$wrapped" = 1 ]; then
+        tar -xOzf "$archive" payload.tar.gz
+    else
+        cat "$archive"
+    fi
+}
 backup=
 active=0
 ota=0
@@ -46,7 +55,6 @@ cleanup() {
     fi
     if [ "$rc" != 0 ]; then report failed FAILED 0 'Zero3 installation failed; inspect upgrade log' || :; fi
     [ -z "$work" ] || rm -rf "$work"
-    [ -z "$unwrap" ] || rm -f "$unwrap"
     exit "$rc"
 }
 trap cleanup EXIT
@@ -74,26 +82,16 @@ if [ "$ota" = 1 ]; then
 else
     # 统一升级包=签名信封(payload.tar.gz+version.json):解出负载后再按其 sha256 校验
     if tar -tzf "$archive" 2>/dev/null | grep -qx 'payload.tar.gz'; then
-        # The unwrapped payload is as large as the whole envelope; /tmp is
-        # tmpfs on NX5, so unwrap there when it fits instead of beside the
-        # downloaded archive — tight /data partitions (plugins installed)
-        # otherwise cannot hold envelope + payload at the same time.
-        unwrap=$(mktemp /tmp/.z3-payload.XXXXXX 2>/dev/null) || unwrap=
-        if [ -n "$unwrap" ] && [ "$(df -k /tmp | awk 'END{print $4}')" -le $(( $(du -k "$archive" | awk '{print $1}') + 512 )) ]; then
-            rm -f "$unwrap"; unwrap=
-        fi
-        [ -n "$unwrap" ] || unwrap=$(mktemp "$(dirname "$archive")/.payload.XXXXXX")
-        tar -xOzf "$archive" payload.tar.gz >"$unwrap" || fail 'Update envelope unwrapping failed'
-        archive=$unwrap
+        wrapped=1
     fi
-    [ "$(sha256sum "$archive" | cut -d' ' -f1)" = "$expected" ] || fail 'Payload mismatch'
+    [ "$(payload | sha256sum | cut -d' ' -f1)" = "$expected" ] || fail 'Payload mismatch'
 fi
 [ ! -e "$root/zero3/test/direct-pending" ] || fail 'Wait for the active boot to finish'
 for marker in autostart.disabled direct-trial memory-display; do
     [ ! -e "$root/zero3/test/$marker" ] || fail "Resolve $marker before upgrading"
 done
 work=$(mktemp -d "$root/.z3-stage.XXXXXX")
-tar -xzf "$archive" -C "$work" DEPLOY-FILES
+payload | tar -xzf - -C "$work" DEPLOY-FILES
 : >"$work/list"
 : >"$work/plan"
 need=4096
@@ -129,7 +127,7 @@ free=$(df -k "$root" | awk 'END{print $4}')
 echo "Zero3 $ver: $(wc -l <"$work/list") payload changes, need ${need}KB, free ${free}KB"
 [ "$free" -ge "$need" ] || fail 'Insufficient space; no files replaced'
 if [ -s "$work/list" ]; then
-    tar -xzf "$archive" -C "$work" -T "$work/list"
+    payload | tar -xzf - -C "$work" -T "$work/list"
 fi
 while read -r hash mode rel; do
     [ -f "$work/$rel" ] && [ ! -L "$work/$rel" ] || fail "Missing $rel"
