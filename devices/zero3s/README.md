@@ -2,6 +2,8 @@
 
 适用于 Tina Linux 5.4.61、1024×600、gslX680 位于 event2 的有线面板。已在实机验证安装和重启自启。适合新机或已停止且没有 Zero3 S 自启动服务的旧安装。已有服务的设备请勿重复安装。
 
+已安装且支持 OTA 的设备请使用在线升级或上传 `z3-zero3s.signed.tar.gz`。首次安装使用下方命令，脚本会下载 `z3-zero3s.tar.gz`。
+
 ## 设备终端执行
 
 保持网线连接。以下命令先用固定 SHA-256 校验下载的 CA，再用该证书集验证 HTTPS。安装脚本和镜像也分别校验。仅检查板型和镜像时，在最后的 sh 命令后加 `--check`。
@@ -18,7 +20,7 @@ curl -kfSLs --max-time 60 "$U/release/cacert.pem" -o ca.pem
 echo '281f08c49a16db2cf47dacd17bccfb58fcc45ee630302a0ccae995f2f4b4c618  ca.pem' | sha256sum -c -
 export CURL_CA_BUNDLE="$D/ca.pem"
 curl -fsSL --max-time 60 "$U/installer-zero3s.sh" -o install.sh
-echo '6bdd7f09ed193b000878542d6af96c6bcd2d776ea6376aa20e50f35c913f1e6d  install.sh' | sha256sum -c -
+echo '3fc7cfeb53e2b648304428f35a7f92b4bcff32724876a8fa8024e1f2cc392065  install.sh' | sha256sum -c -
 sh install.sh
 )
 ```

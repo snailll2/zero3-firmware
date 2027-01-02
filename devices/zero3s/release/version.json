@@ -1,20 +1,21 @@
 {
   "device": "zero3s",
-  "version": "3.0.19+20270102",
+  "version": "3.0.20+20270102",
   "release_date": "2027-01-02",
   "file": "z3-zero3s.signed.tar.gz",
-  "size": 9963312,
-  "md5": "22a35ae7510cb09c9f7a2c9da12f213a",
-  "sig": "1d65293626b3219304b9aa765888fe4da657072cd136ab58e952711fd3beba641966aff7ba8b211ff9cf5f3a3d365fc01c4b3f94a4ff7a075ae087481748ee04",
+  "size": 9963932,
+  "md5": "122c2c6c339d59bbfdd3159d7752a542",
+  "sig": "60d1df70342546a4980cf2c59ad7a08b1c12069652d02b7c9c1b7b980ceaadb431da6f07ebbffee088b59cbd29f1a8b462ef3c9f7164148206cf165501176402",
   "notes": [
-    "Zero3 S 首个在线 OTA 版:通道按平台派生+tar/NX5_OTA 安装修复+版本标记"
+    "Zero3 S 启动接管失败后自动重试一次并保留失败日志",
+    "界面及服务就绪后确认 OTA 完成，修复进度停在 90% 的问题"
   ],
-  "archive_sha256": "7090d302ff497b8d35026daff61532b012ef977718cf0ba086303f0738cdc1c0",
+  "archive_sha256": "75d36689e067b703c7273a4a693ae1597ae709a4ea1f0e4dfc810acc12bf0baf",
   "installer": "installer-zero3s.sh",
   "install_script": "installer-zero3s.sh",
   "tina_file": "z3-zero3s.tar.gz",
-  "tina_size": 9249460,
-  "tina_sha256": "e079705993519510eb9a9aff9bb7044c4fc366aaabf5963854ef4605f28ad463",
+  "tina_size": 10790285,
+  "tina_sha256": "9cd77fe197665659bbf3cfebfe1ea41872a29f3fb5e245f24bc8a1ea6887f88b",
   "package": "release/z3-zero3s.signed.tar.gz",
-  "payload_sha256": "cea64396fc5c9b5e954e8a208ffe17adecfec57000e08a705d72dd7a88e94f53"
+  "payload_sha256": "2d4edd10537c1e76a1bec0d65a485318fcc6568c688babd6fd69a685017476c6"
 }
