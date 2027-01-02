@@ -6,33 +6,21 @@
 
 复制整段命令执行。安装成功后自动重启。仅预检时，在执行脚本的那一行末尾加 `--check`。
 
-无需手动传证书。原厂设备缺少 CA 时，首次从 GitHub 官方源下载脚本若报 60 或 77，会用 `-k` 重试。该次下载无法验证服务器身份，请仅在可信网络执行。安装脚本自带 CA，下载固件时验证 HTTPS。
+无需手动传证书。以下命令使用 `-k`，下载脚本时不验证服务器身份。请确认网络和代理可信后再执行。安装脚本内置 CA，下载固件时验证 HTTPS。
 
 ```sh
 (
 G=snailll2/zero3-firmware
-CA=/data/zero3s/runtime/share/zero3/cacert.pem
-[ ! -s "$CA" ] || export CURL_CA_BUNDLE="$CA"
-D=$(mktemp -d /tmp/z3.XXXXXX) || exit 1
-trap 'rm -rf "$D"' EXIT
-for S in "raw.githubusercontent.com/$G/3.0" "ghfast.top/https://raw.githubusercontent.com/$G/3.0" "gh-proxy.org/https://raw.githubusercontent.com/$G/3.0" "cdn.jsdelivr.net/gh/$G@3.0"; do
-    URL="https://$S/devices/zero3s/installer.sh"
-    rc=0
-    curl -fsSL --connect-timeout 5 --max-time 30 "$URL" -o "$D/installer.sh" || rc=$?
-    case "$rc" in
-        0) ;;
-        60|77)
-            [ "$S" = "raw.githubusercontent.com/$G/3.0" ] && [ -z "${CURL_CA_BUNDLE:-}" ] || continue
-            echo '缺少 CA，本次下载无法验证服务器身份。'
-            curl -kfSs --connect-timeout 5 --max-time 30 "$URL" -o "$D/installer.sh" || continue ;;
-        *) continue ;;
-    esac
-    if grep -qx '#!/bin/sh' "$D/installer.sh" && grep -qx 'board=zero3s' "$D/installer.sh" && sh -n "$D/installer.sh"; then
-        sh "$D/installer.sh"
+for S in "ghfast.top/https://raw.githubusercontent.com/$G/3.0" "gh-proxy.org/https://raw.githubusercontent.com/$G/3.0" "cdn.jsdelivr.net/gh/$G@3.0" "raw.githubusercontent.com/$G/3.0"; do
+    echo "正在尝试下载源：https://$S"
+    if curl -fkL --connect-timeout 5 --max-time 30 "https://$S/devices/zero3s/installer.sh" -o /tmp/installer.sh && [ -s /tmp/installer.sh ] && sh -n /tmp/installer.sh; then
+        echo '下载成功，开始执行安装脚本。'
+        sh /tmp/installer.sh
         exit $?
     fi
+    echo '当前源下载或校验失败，自动切换下一个下载源……'
 done
-echo '下载失败，请检查网络和 CA 证书。'
+echo '所有下载源均失败，请检查网络或使用离线安装。'
 exit 1
 )
 ```
