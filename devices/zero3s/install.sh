@@ -81,14 +81,6 @@ fetch_verified() {
         if [ -n "$C" ]; then
             rc=0
             "$C" -fL --connect-timeout 5 --max-time 300 "$base/$rel?t=$(date +%s)" -o "$dest.part" || rc=$?
-            case "$rc" in
-                60|77)
-                    [ "$board" != zero3s ] || continue
-                    echo '[!] Device CA unavailable; retrying compatible download.'
-                    rc=0
-                    "$C" -fkL --connect-timeout 5 --max-time 300 "$base/$rel?t=$(date +%s)" -o "$dest.part" || rc=$?
-                    ;;
-            esac
             if [ "$rc" != 0 ]; then
                 echo '[!] Download failed; trying next source.'; continue
             fi

@@ -6,7 +6,7 @@
 
 复制整段命令执行。安装成功后自动重启。仅预检时，在执行脚本的那一行末尾加 `--check`。
 
-已安装的面板自动使用自带 CA。原厂系统若缺少 HTTPS 根证书，请先在电脑下载[证书集](../zero3s/cacert.pem)，通过可信连接传到面板并执行 `export CURL_CA_BUNDLE=/tmp/cacert.pem`，或使用下方离线安装。
+无需手动传证书。原厂设备缺少 CA 时，首次从 GitHub 官方源下载脚本若报 60 或 77，会用 `-k` 重试。该次下载无法验证服务器身份，请仅在可信网络执行。安装脚本自带 CA，下载固件时验证 HTTPS。
 
 ```sh
 (
@@ -16,8 +16,18 @@ CA=/data/zero3s/runtime/share/zero3/cacert.pem
 D=$(mktemp -d /tmp/z3.XXXXXX) || exit 1
 trap 'rm -rf "$D"' EXIT
 for S in "raw.githubusercontent.com/$G/3.0" "ghfast.top/https://raw.githubusercontent.com/$G/3.0" "gh-proxy.org/https://raw.githubusercontent.com/$G/3.0" "cdn.jsdelivr.net/gh/$G@3.0"; do
-    if curl -fsSL --connect-timeout 5 --max-time 30 "https://$S/devices/zero3s/installer.sh" -o "$D/installer.sh" &&
-       [ -s "$D/installer.sh" ] && sh -n "$D/installer.sh"; then
+    URL="https://$S/devices/zero3s/installer.sh"
+    rc=0
+    curl -fsSL --connect-timeout 5 --max-time 30 "$URL" -o "$D/installer.sh" || rc=$?
+    case "$rc" in
+        0) ;;
+        60|77)
+            [ "$S" = "raw.githubusercontent.com/$G/3.0" ] && [ -z "${CURL_CA_BUNDLE:-}" ] || continue
+            echo '缺少 CA，本次下载无法验证服务器身份。'
+            curl -kfSs --connect-timeout 5 --max-time 30 "$URL" -o "$D/installer.sh" || continue ;;
+        *) continue ;;
+    esac
+    if grep -qx '#!/bin/sh' "$D/installer.sh" && grep -qx 'board=zero3s' "$D/installer.sh" && sh -n "$D/installer.sh"; then
         sh "$D/installer.sh"
         exit $?
     fi
@@ -37,13 +47,7 @@ exit 1
 (
 G=snailll2/zero3-firmware
 CA=/data/zero3s/runtime/share/zero3/cacert.pem
-if [ -s "$CA" ]; then
-    umask 077
-    D=$(mktemp -d /tmp/z3-ca.XXXXXX) || exit 1
-    cp "$CA" "$D/ca.pem" || exit 1
-    export CURL_CA_BUNDLE="$D/ca.pem"
-    echo "同次开机重装前执行 export CURL_CA_BUNDLE=$D/ca.pem"
-fi
+[ ! -s "$CA" ] || export CURL_CA_BUNDLE="$CA"
 D=$(mktemp -d /tmp/z3.XXXXXX) || exit 1
 trap 'rm -rf "$D"' EXIT
 for S in "raw.githubusercontent.com/$G/3.0" "ghfast.top/https://raw.githubusercontent.com/$G/3.0" "gh-proxy.org/https://raw.githubusercontent.com/$G/3.0" "cdn.jsdelivr.net/gh/$G@3.0"; do
