@@ -58,6 +58,8 @@ GitHub Release 资产只作为下载页与回退源。插件 `.z3pkg` 不在本�
 - 插件开发 SDK 见 `snailll2/zero3-plugins` 的 `sdk/latest.json`（https://raw.githubusercontent.com/snailll2/zero3-plugins/main/sdk/latest.json），
   归档在 `sdk/archives/<版本>/`。
 
+Zero3 和 Zero3S 沿用固定安装入口。发布固件时，只需覆盖对应机型的签名包。Actions 验证签名后从包内生成版本清单。安装命令中的 SHA-256 用于校验引导文件，更新脚本或证书时由 Actions 自动同步。
+
 ## 快速开始
 
 进入对应的面板终端后，按机型复制一键命令。

@@ -10,6 +10,25 @@ def member(t,name,limit=32*1024**2):
     return t.extractfile(entries[0]).read()
 def require(ok,label):
     if not ok: raise ValueError(label)
+def refresh_commands(base, filenames):
+    """Pin the actual bootstrap files, independently of the firmware version."""
+    doc = base / "README.md"
+    text = doc.read_text(encoding="utf-8")
+    for name in filenames:
+        path = base / name
+        if path.is_symlink() or not path.is_file() or not path.stat().st_size:
+            raise ValueError(f"Invalid bootstrap file: {path}")
+        if name.endswith(".sh"):
+            subprocess.run(["sh", "-n", str(path)], check=True)
+        sha = hashlib.sha256(path.read_bytes()).hexdigest()
+        text, count = re.subn(rf"^get {re.escape(name)} [0-9a-f]{{64}}$",
+                              f"get {name} {sha}", text, flags=re.MULTILINE)
+        if count != 1:
+            raise ValueError(f"Expected one checksum for {name} in {doc}")
+    if text != doc.read_text(encoding="utf-8"):
+        doc.write_text(text, encoding="utf-8")
+
+
 index=json.loads((root/'version.json').read_text())
 names={'zero3s':'z3-zero3s.signed.tar.gz', 'zero3': 'z3-zero3.signed.tar.gz', 'android720': 'z3-android720.apk', 'moore4c': 'z3-moore4c.tar.gz', 'z6': 'z3-z6-mtd4.img'}
 for device,file in names.items():
@@ -70,3 +89,9 @@ for device,file in names.items():
     index['devices'][device]=dict(dir='devices/'+device,version='devices/'+device+'/release/version.json',**info)
     print(device,ver,sha)
 write(root/'version.json',index)
+
+for board in ("zero3", "zero3s"):
+    files = ["installer.sh", "uninstall.sh"]
+    if board == "zero3s":
+        files.append("cacert.pem")
+    refresh_commands(root / "devices" / board, files)
