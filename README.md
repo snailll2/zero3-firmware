@@ -54,22 +54,22 @@ GitHub Release 资产只作为下载页与回退源。插件 `.z3pkg` 不在本�
 ## 版本与 Release
 
 - Release 标签：`v3.0.<patch>-<YYYYMMDD>`；清单版本：`3.0.<patch>+<YYYYMMDD>`。
-- Release 页面集中上传各平台二进制与安装包（GitHub Release 资产为扁平列表，按文件名前缀
-  区分设备），并附 `SHA256SUMS` 与 `version.json`。
+- 每次 Release 汇集所有机型，每款机型只上传一份固件。校验信息见各机型的版本清单。
 - 插件开发 SDK 见 `snailll2/zero3-plugins` 的 `sdk/latest.json`（https://raw.githubusercontent.com/snailll2/zero3-plugins/main/sdk/latest.json），
   归档在 `sdk/archives/<版本>/`。
 
 ## 快速开始
 
-每个设备目录都有一键在线安装脚本（均支持 `--check` 只检查不安装）：
+进入对应的面板终端后，按机型复制一键命令。
+
+| 机型 | 安装 | 卸载 |
+| --- | --- | --- |
+| Zero3 | [一键安装](devices/zero3/README.md#一键安装) | [一键卸载](devices/zero3/README.md#一键卸载) |
+| Zero3S | [一键安装](devices/zero3s/README.md#一键安装) | [一键卸载](devices/zero3s/README.md#一键卸载) |
+
+其他设备的操作步骤如下。
 
 ```sh
-# 设备侧（NX5 / Zero3）：
-sh devices/zero3/installer.sh --check
-sh devices/zero3/installer.sh
-
-# Zero3S 设备端请使用 devices/zero3s/README.md 的证书校验和安装命令
-
 # 主机侧（Z6，adb）：
 sh devices/z6/installer-z6.sh --check
 sh devices/z6/installer-z6.sh --latest
@@ -86,16 +86,14 @@ sh devices/android720/installer-android720.sh
 ## 升级已安装设备
 
 - **Web 页面**：浏览器打开面板 8080 端口 →「备份与升级」→ 离线升级，上传 Release 中的
-  `z3-zero3-<ver>.signed.tar.gz`（NX5）或对应平台的升级包。
+  `z3-zero3.signed.tar.gz`（NX5）或对应平台的升级包。
 - **设备内在线升级**（NX5）：系统设置 → 检查更新；或重新执行 `installer.sh`。
 - **插件**：Web 工作台「插件设置 → 插件商店」按设备平台自动选择 `packages/<platform>/`
   下的对应包；支持多 GitHub 代理与按设备的更新提示。
 
 ## 卸载
 
-使用 [NX5 最新卸载脚本](devices/zero3/uninstall.sh) 移除 Zero3，重启后进入原厂系统。
-卸载会删除 `/data/zero3` 下的配置、插件、凭据和授权。请先备份，详见[卸载步骤](USAGE.md)。
-旧安装 ZIP 内的脚本可能恢复 2.0，请使用仓库中的最新版。
+[Zero3 卸载](devices/zero3/README.md#一键卸载)会删除应用数据，请先备份。[Zero3S 卸载](devices/zero3s/README.md#一键卸载)保留设置、插件、凭据和备份。
 
 ## 回退与安全
 

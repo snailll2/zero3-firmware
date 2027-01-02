@@ -5,32 +5,7 @@ Zero3 和 Zero3S 一键安装读取各自的 `release/version.json`。根目录 
 
 ## Zero3 / NX5（`devices/zero3/`）
 
-### 新机 / 重新部署（Telnet 一键安装）
-
-在电脑终端运行 `telnet <面板IP>`，使用该设备的管理员账户登录。部分原厂设备为
-`root` / `123456`，以实际设备设置为准；这类设备通常没有 SSH，不要将下面的设备命令
-直接粘贴到电脑终端执行。
-
-登录面板后，只需粘贴执行以下整段命令：自动从 `3.0` 分支下载当前版本的安装器，
-校验后下载签名升级包并安装，重启即进入 Zero3。适用于全新原厂机器与已装 Zero3
-设备的重装/升级：
-
-```sh
-(
-G=snailll2/zero3-firmware
-for S in "ghfast.top/https://raw.githubusercontent.com/$G/3.0" "gh-proxy.org/https://raw.githubusercontent.com/$G/3.0" "cdn.jsdelivr.net/gh/$G@3.0" "raw.githubusercontent.com/$G/3.0"; do
-    echo "正在尝试下载源：https://$S"
-    if curl -fkL --connect-timeout 5 --max-time 30 "https://$S/devices/zero3/installer.sh" -o /tmp/installer.sh && [ -s /tmp/installer.sh ] && sh -n /tmp/installer.sh; then
-        echo '下载成功，开始执行安装脚本。'
-        sh /tmp/installer.sh || { echo '安装失败，可重试或改用离线安装。'; exit 1; }
-        exit 0
-    fi
-    echo '当前源下载或校验失败，自动切换下一个下载源……'
-done
-echo '所有下载源均失败，请检查网络或使用离线安装。'
-exit 1
-)
-```
+请使用 [Zero3 一键安装](devices/zero3/README.md#一键安装) 或 [一键卸载](devices/zero3/README.md#一键卸载)。
 
 ### 一键安装（设备联网）
 
@@ -49,8 +24,6 @@ sh devices/zero3/installer.sh           # 下载、校验、安装并重启
 
 也可直接复制 devices/zero3/install.sh、release/version.json 和清单指定的签名包，保留 release/ 子目录后执行下列命令。
 
-下载 Release 中的 `z3-zero3-<ver>-install.zip`，解压后传至设备可执行读取的目录：
-
 ```sh
 sh install.sh --check
 sh install.sh
@@ -63,7 +36,7 @@ reboot
 
 ### Web 离线升级包
 
-将 Release 中的 `z3-zero3-<ver>.signed.tar.gz` 原文件上传（或直接用分支 `devices/zero3/release/version.json` 指向的负载）到 Web「备份与升级 → 离线升级」，
+将 Release 中的 `z3-zero3.signed.tar.gz` 原文件上传（或直接用分支 `devices/zero3/release/version.json` 指向的负载）到 Web「备份与升级 → 离线升级」，
 设备校验签名、型号与空间后安装并重启。不要解压或改名为 ZIP。
 
 ### 在线升级
@@ -88,7 +61,7 @@ sh /tmp/uninstall.sh --reboot
 
 ## Zero3S（`devices/zero3s/`）
 
-请按 [Tina 安装说明](devices/zero3s/README.md) 校验证书和安装脚本。签名包包含运行时、插件、默认配置及 procd 服务，可用于首次安装和 OTA 升级。
+请使用 [Zero3S 一键安装](devices/zero3s/README.md#一键安装) 或 [一键卸载](devices/zero3s/README.md#一键卸载)。签名包包含运行时、插件、默认配置及 procd 服务，可用于首次安装和 OTA 升级。
 
 ## Z6（`devices/z6/`）
 

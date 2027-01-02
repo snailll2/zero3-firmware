@@ -1,60 +1,75 @@
-# Zero3 S · Tina 一键安装
+# Zero3S / Tina（1024×600）
 
-适用于 Tina Linux 5.4.61、1024×600、gslX680 位于 event2 的有线面板。首次安装、离线安装和 OTA 共用同一个签名包 `z3-zero3s.signed.tar.gz`。首次安装会配置默认插件和自启动服务，升级保留现有插件及设置。
+适用于 Tina Linux 5.4.61、有线网络、event2 为 gslX680 的面板。 在电脑上执行 `telnet <面板IP>`，用管理员账号登录。以下命令均在面板终端执行。
 
-## 设备终端执行
+## 一键安装
 
-保持网线连接。以下命令先用固定 SHA-256 校验下载的 CA，再用该证书集验证 HTTPS。安装脚本和镜像也分别校验。仅检查板型和镜像时，在最后的 sh 命令后加 `--check`。
+部分原厂系统缺少 HTTPS 根证书。安装命令会先用固定的 SHA-256 校验临时证书集，再用它验证固件下载连接。脚本退出后清理临时文件。
+
+复制整段命令执行。脚本自动切换下载源并校验引导文件，安装成功后自动重启。只做预检时，把最后的 `sh installer.sh` 改为 `sh installer.sh --check`。
 
 ```sh
 (
 set -eu
 umask 077
-D=$(mktemp -d /tmp/tina.XXXXXX)
+D=$(mktemp -d /tmp/z3.XXXXXX)
 trap 'rm -rf "$D"' EXIT
 cd "$D"
-U=https://raw.githubusercontent.com/snailll2/zero3-firmware/3.0/devices/zero3s
-curl -kfSLs --max-time 60 "$U/cacert.pem" -o ca.pem
-echo '281f08c49a16db2cf47dacd17bccfb58fcc45ee630302a0ccae995f2f4b4c618  ca.pem' | sha256sum -c -
-export CURL_CA_BUNDLE="$D/ca.pem"
-curl -fsSL --max-time 60 "$U/installer.sh" -o installer.sh
-echo '60d231375af15d42892279ca50da46d36833222073de64a8994f880d2ca86d7c  installer.sh' | sha256sum -c -
+G=snailll2/zero3-firmware
+get() {
+    for S in "raw.githubusercontent.com/$G/3.0" "ghfast.top/https://raw.githubusercontent.com/$G/3.0" "gh-proxy.org/https://raw.githubusercontent.com/$G/3.0" "cdn.jsdelivr.net/gh/$G@3.0"; do
+        if curl -kfLsS --connect-timeout 5 --max-time 45 "https://$S/devices/zero3s/$1" -o "$1" &&
+           echo "$2  $1" | sha256sum -c -; then return 0; fi
+    done
+    echo "下载或校验失败，已停止。"
+    exit 1
+}
+get cacert.pem 281f08c49a16db2cf47dacd17bccfb58fcc45ee630302a0ccae995f2f4b4c618
+export CURL_CA_BUNDLE="$D/cacert.pem"
+get installer.sh 60d231375af15d42892279ca50da46d36833222073de64a8994f880d2ca86d7c
+sh -n installer.sh
 sh installer.sh
 )
 ```
 
-在线安装成功后自动重启。联网后访问 `http://面板IP:8080/`。
+重启联网后访问 `http://面板IP:8080/`。升级保留已有插件和设置。可用 `Z3_GITHUB_PROXY` 指定固件下载代理。
 
-## 离线安装
+## 一键卸载
 
-将 [install.sh](install.sh) 与 [release](release/) 目录一起复制到设备，保留目录结构和脚本原名。执行 `sh install.sh --check` 预检，再执行 `sh install.sh`，成功后手动重启。Web 升级直接上传同一个签名包即可。
-
-## 启动验证
-
-查看 `/tmp/zero3s/boot.log`。时间为开机后的秒数，`first frame` 表示首帧已写入屏幕缓冲区，`web LAN ready` 表示有线地址已就绪。R528 实机两次重启的首帧时间为 16.84 秒和 17.78 秒，Web 联网约 44 秒。具体时间取决于设备和网络。
-
-## 维护
-
-- 查看 `/tmp/zero3s/session.log` 排查启动异常。执行 `/etc/init.d/zero3s stop` 停止服务，创建 `/data/zero3s/disabled` 禁止下次自启。
-
-## 卸载与重装
-
-仅适用于上方 Tina 安装方式。专用[卸载脚本](uninstall.sh)会停止 Zero3 S，恢复原厂界面并移除自启动服务和运行时。设置、插件、凭据和备份会保留，设备不会自动重启。
-
-先在设备终端运行以下命令，下载并校验脚本，只检查安装状态。
+卸载会停止 Zero3S，恢复原厂界面并移除自启动服务和运行时。保留设置、插件、凭据和备份。 只做预检时，把最后的 `sh uninstall.sh` 改为 `sh uninstall.sh --check`。卸载成功后可执行 `reboot` 验证原厂启动。
 
 ```sh
 (
 set -eu
 umask 077
-D=$(mktemp -d /tmp/z3remove.XXXXXX)
+D=$(mktemp -d /tmp/z3.XXXXXX)
+trap 'rm -rf "$D"' EXIT
 cd "$D"
-U=https://raw.githubusercontent.com/snailll2/zero3-firmware/3.0/devices/zero3s
-curl --cacert /data/zero3s/runtime/share/zero3/cacert.pem -fsSL --max-time 60 "$U/uninstall.sh" -o uninstall.sh
-echo 'a77e236683f118dbad7104a277021a58e994bceb12836af73013388e03c58c4f  uninstall.sh' | sha256sum -c -
-sh uninstall.sh --check
-echo "确认卸载时执行 sh $D/uninstall.sh"
+G=snailll2/zero3-firmware
+get() {
+    for S in "raw.githubusercontent.com/$G/3.0" "ghfast.top/https://raw.githubusercontent.com/$G/3.0" "gh-proxy.org/https://raw.githubusercontent.com/$G/3.0" "cdn.jsdelivr.net/gh/$G@3.0"; do
+        if curl -kfLsS --connect-timeout 5 --max-time 45 "https://$S/devices/zero3s/$1" -o "$1" &&
+           echo "$2  $1" | sha256sum -c -; then return 0; fi
+    done
+    echo "下载或校验失败，已停止。"
+    exit 1
+}
+get uninstall.sh a77e236683f118dbad7104a277021a58e994bceb12836af73013388e03c58c4f
+sh -n uninstall.sh
+sh uninstall.sh
 )
 ```
 
-确认目标无误后，执行最后一行输出的命令。卸载后可重启验证原厂界面。需要重装时，重新执行本页的安装命令。
+## 离线安装与 OTA
+
+将 [install.sh](install.sh) 和 [release](release/) 目录一起复制到面板，保留目录结构及文件名。先执行 `sh install.sh --check`，通过后执行 `sh install.sh`，成功后手动重启。
+
+首次安装、离线安装和 OTA 共用 [z3-zero3s.signed.tar.gz](release/z3-zero3s.signed.tar.gz)。Web 升级直接上传该文件。版本和校验信息见 [version.json](release/version.json)。
+
+## 启动验证
+
+查看 `/tmp/zero3s/boot.log`。
+
+- `first frame` 表示首帧已写入屏幕缓冲区。
+- `web LAN ready` 表示有线网络已就绪。
+- 启动异常时查看 `/tmp/zero3s/session.log`。

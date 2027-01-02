@@ -1,51 +1,63 @@
 # Zero3 / NX5（1024×600）
 
-本目录保存 Zero3 主平台（NX5 / Linkdora 4.4.1(12)）的 3.0 发布材料：
+适用于 NX5 / Linkdora 4.4.1(12)。建议 /data 至少保留 60 MB 可用空间。 在电脑上执行 `telnet <面板IP>`，用管理员账号登录。以下命令均在面板终端执行。
 
-- `installer.sh`：设备端一键在线安装脚本（支持 `--check`、GitHub 代理）
-- `install.sh`：离线安装入口。将 release/version.json 和清单指定的签名包保存在脚本同级的 release/ 子目录中
-- `uninstall.sh`：卸载 Zero3，移除 `/data/zero3`，重启后进入原厂系统。请先备份配置、插件和授权，使用本目录最新脚本，避免使用旧安装 ZIP 内的卸载脚本。
-- `release/z3-zero3.signed.tar.gz`：当前版本签名升级包（信封：payload + 签名）
-- `release/version.json`：当前版本清单（设备内 OTA 固定读取此路径；`version/release_date/file/size/md5/sig/notes` 与安装/离线包信息）
+## 一键安装
 
-## 新机 / 重新部署（Telnet 一键安装）
-
-在电脑终端运行 `telnet <面板IP>`，使用该设备的管理员账户登录。部分原厂设备为
-`root` / `123456`，以实际设备设置为准；这类设备通常没有 SSH，不要将下面的设备命令
-直接粘贴到电脑终端执行。
-
-登录面板后，只需粘贴执行以下整段命令：下载源自动切换，下载安装器与签名升级包，
-校验后安装并重启进入 Zero3。适用于全新原厂机器与已装 Zero3 设备的重装/升级
-（原设置、插件与布局保留；安装失败自动回滚本次改动）。需要 `/data` 约 60 MB 空闲。
+复制整段命令执行。脚本自动切换下载源并校验引导文件，安装成功后自动重启。只做预检时，把最后的 `sh installer.sh` 改为 `sh installer.sh --check`。
 
 ```sh
 (
+set -eu
+umask 077
+D=$(mktemp -d /tmp/z3.XXXXXX)
+trap 'rm -rf "$D"' EXIT
+cd "$D"
 G=snailll2/zero3-firmware
-for S in "ghfast.top/https://raw.githubusercontent.com/$G/3.0" "gh-proxy.org/https://raw.githubusercontent.com/$G/3.0" "cdn.jsdelivr.net/gh/$G@3.0" "raw.githubusercontent.com/$G/3.0"; do
-    echo "正在尝试下载源：https://$S"
-    if curl -fkL --connect-timeout 5 --max-time 30 "https://$S/devices/zero3/installer.sh" -o /tmp/installer.sh && [ -s /tmp/installer.sh ] && sh -n /tmp/installer.sh; then
-        echo '下载成功，开始执行安装脚本。'
-        sh /tmp/installer.sh || { echo '安装失败，可重试或改用离线安装。'; exit 1; }
-        exit 0
-    fi
-    echo '当前源下载或校验失败，自动切换下一个下载源……'
-done
-echo '所有下载源均失败，请检查网络或使用离线安装。'
-exit 1
+get() {
+    for S in "raw.githubusercontent.com/$G/3.0" "ghfast.top/https://raw.githubusercontent.com/$G/3.0" "gh-proxy.org/https://raw.githubusercontent.com/$G/3.0" "cdn.jsdelivr.net/gh/$G@3.0"; do
+        if curl -kfLsS --connect-timeout 5 --max-time 45 "https://$S/devices/zero3/$1" -o "$1" &&
+           echo "$2  $1" | sha256sum -c -; then return 0; fi
+    done
+    echo "下载或校验失败，已停止。"
+    exit 1
+}
+get installer.sh 6fa9da1e0e4059a6aafd11d826c5f1188c8212f21aff1400695f3fd5cf7d68cc
+sh -n installer.sh
+sh installer.sh
 )
 ```
 
-- 只想校验不安装：把 `sh /tmp/installer.sh` 换成 `sh /tmp/installer.sh --check`。
-- `Z3_GITHUB_PROXY` / `Z3_GITHUB_PROXIES` 可追加自定义反代（installer.sh 下载阶段
-  同样按上述源顺序自动回退）。
+重启联网后访问 `http://面板IP:8080/`。升级保留已有插件和设置。可用 `Z3_GITHUB_PROXY` 指定固件下载代理。
 
-## 命令行（本目录）
+## 一键卸载
+
+**请先备份。卸载会删除 /data/zero3 下的设置、插件、凭据和授权，恢复原厂启动。** 只做预检时，把最后的 `sh uninstall.sh` 改为 `sh uninstall.sh --check`。卸载成功后可执行 `reboot` 验证原厂启动。
 
 ```sh
-sh installer.sh --check
-sh installer.sh
+(
+set -eu
+umask 077
+D=$(mktemp -d /tmp/z3.XXXXXX)
+trap 'rm -rf "$D"' EXIT
+cd "$D"
+G=snailll2/zero3-firmware
+get() {
+    for S in "raw.githubusercontent.com/$G/3.0" "ghfast.top/https://raw.githubusercontent.com/$G/3.0" "gh-proxy.org/https://raw.githubusercontent.com/$G/3.0" "cdn.jsdelivr.net/gh/$G@3.0"; do
+        if curl -kfLsS --connect-timeout 5 --max-time 45 "https://$S/devices/zero3/$1" -o "$1" &&
+           echo "$2  $1" | sha256sum -c -; then return 0; fi
+    done
+    echo "下载或校验失败，已停止。"
+    exit 1
+}
+get uninstall.sh 18d84a279faecb46547d6f7b31d866af519384ec9716dcc5ebd3f5b3dd125822
+sh -n uninstall.sh
+sh uninstall.sh
+)
 ```
 
-安装 ZIP 与签名离线升级包见对应 Release 资产（`z3-zero3-<ver>-install.zip` /
-`z3-zero3-<ver>.signed.tar.gz`），也可直接取本目录 `release/` 下的更新包。卸载见
-上方 `uninstall.sh`。详细步骤见仓库根 [USAGE.md](../../USAGE.md)。
+## 离线安装与 OTA
+
+将 [install.sh](install.sh) 和 [release](release/) 目录一起复制到面板，保留目录结构及文件名。先执行 `sh install.sh --check`，通过后执行 `sh install.sh`，成功后手动重启。
+
+首次安装、离线安装和 OTA 共用 [z3-zero3.signed.tar.gz](release/z3-zero3.signed.tar.gz)。Web 升级直接上传该文件。版本和校验信息见 [version.json](release/version.json)。
