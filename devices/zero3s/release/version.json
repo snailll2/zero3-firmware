@@ -1,21 +1,23 @@
 {
-  "device": "zero3s",
-  "version": "3.0.20+20270102",
+  "version": "3.0.21+20270102",
   "release_date": "2027-01-02",
   "file": "z3-zero3s.signed.tar.gz",
-  "size": 9963932,
-  "md5": "122c2c6c339d59bbfdd3159d7752a542",
-  "sig": "60d1df70342546a4980cf2c59ad7a08b1c12069652d02b7c9c1b7b980ceaadb431da6f07ebbffee088b59cbd29f1a8b462ef3c9f7164148206cf165501176402",
+  "size": 10799524,
+  "md5": "b3345d69c93f1763cfa5de5358a9f33c",
+  "sig": "34479bea633c88508fd890feee2d66065d5786aba3cc7c3aca549cd733801ed5af195549a31037e03875b72616022a1e4c39ea907b46c85e7706ffb10bed410e",
   "notes": [
-    "Zero3 S 启动接管失败后自动重试一次并保留失败日志",
-    "界面及服务就绪后确认 OTA 完成，修复进度停在 90% 的问题"
+    "Zero3S 一键安装与 OTA 共用同一签名固件，升级保留现有插件和配置"
   ],
-  "archive_sha256": "75d36689e067b703c7273a4a693ae1597ae709a4ea1f0e4dfc810acc12bf0baf",
-  "installer": "installer-zero3s.sh",
-  "install_script": "installer-zero3s.sh",
-  "tina_file": "z3-zero3s.tar.gz",
-  "tina_size": 10790285,
-  "tina_sha256": "9cd77fe197665659bbf3cfebfe1ea41872a29f3fb5e245f24bc8a1ea6887f88b",
-  "package": "release/z3-zero3s.signed.tar.gz",
-  "payload_sha256": "2d4edd10537c1e76a1bec0d65a485318fcc6568c688babd6fd69a685017476c6"
+  "archive_sha256": "7a8d32b65361c538ab56f2b520cffa3fa5ffd4207b854bb9a36d68c1666b815a",
+  "payload_sha256": "441f338aebc855cf7d9f459e5355bc24acfb3776b563d73f22ea20dd91ce7049",
+  "device": "zero3s",
+  "offline": {
+    "file": "z3-zero3s.signed.tar.gz",
+    "size": 10763023,
+    "sha256": "7a8d32b65361c538ab56f2b520cffa3fa5ffd4207b854bb9a36d68c1666b815a"
+  },
+  "installer": "installer.sh",
+  "install_script": "install.sh",
+  "uninstall": "uninstall.sh",
+  "package": "release/z3-zero3s.signed.tar.gz"
 }

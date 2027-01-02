@@ -1,8 +1,6 @@
 # Zero3 S · Tina 一键安装
 
-适用于 Tina Linux 5.4.61、1024×600、gslX680 位于 event2 的有线面板。已在实机验证安装和重启自启。适合新机或已停止且没有 Zero3 S 自启动服务的旧安装。已有服务的设备请勿重复安装。
-
-已安装且支持 OTA 的设备请使用在线升级或上传 `z3-zero3s.signed.tar.gz`。首次安装使用下方命令，脚本会下载 `z3-zero3s.tar.gz`。
+适用于 Tina Linux 5.4.61、1024×600、gslX680 位于 event2 的有线面板。首次安装、离线安装和 OTA 共用同一个签名包 `z3-zero3s.signed.tar.gz`。首次安装会配置默认插件和自启动服务，升级保留现有插件及设置。
 
 ## 设备终端执行
 
@@ -16,16 +14,20 @@ D=$(mktemp -d /tmp/tina.XXXXXX)
 trap 'rm -rf "$D"' EXIT
 cd "$D"
 U=https://raw.githubusercontent.com/snailll2/zero3-firmware/3.0/devices/zero3s
-curl -kfSLs --max-time 60 "$U/release/cacert.pem" -o ca.pem
+curl -kfSLs --max-time 60 "$U/cacert.pem" -o ca.pem
 echo '281f08c49a16db2cf47dacd17bccfb58fcc45ee630302a0ccae995f2f4b4c618  ca.pem' | sha256sum -c -
 export CURL_CA_BUNDLE="$D/ca.pem"
-curl -fsSL --max-time 60 "$U/installer-zero3s.sh" -o install.sh
-echo '3fc7cfeb53e2b648304428f35a7f92b4bcff32724876a8fa8024e1f2cc392065  install.sh' | sha256sum -c -
-sh install.sh
+curl -fsSL --max-time 60 "$U/installer.sh" -o installer.sh
+echo '60d231375af15d42892279ca50da46d36833222073de64a8994f880d2ca86d7c  installer.sh' | sha256sum -c -
+sh installer.sh
 )
 ```
 
-看到 `Zero3 S ready` 后访问 `http://面板IP:8080/`。安装会启动服务并设置开机自启，不会自动重启系统。开机时 Zero3 先绘制首页，Web 单独等待有线 IPv4。原厂网络服务继续运行，启动脚本会在检测到原厂界面进程后暂停它。默认启用演示实体和监控，实体键需单独配置。
+在线安装成功后自动重启。联网后访问 `http://面板IP:8080/`。
+
+## 离线安装
+
+将 [install.sh](install.sh) 与 [release](release/) 目录一起复制到设备，保留目录结构和脚本原名。执行 `sh install.sh --check` 预检，再执行 `sh install.sh`，成功后手动重启。Web 升级直接上传同一个签名包即可。
 
 ## 启动验证
 
@@ -33,9 +35,7 @@ sh install.sh
 
 ## 维护
 
-- 终端输出的 `backup=` 指向原运行时、脚本和配置备份。保留备份直到完成重启验证。
 - 查看 `/tmp/zero3s/session.log` 排查启动异常。执行 `/etc/init.d/zero3s stop` 停止服务，创建 `/data/zero3s/disabled` 禁止下次自启。
-- [安装脚本](installer-zero3s.sh) 与 [Tina 整机包清单](release/version.json) 配套使用，见 [SHA256SUMS](SHA256SUMS)。旧版 version.json 和 install-zero3-release.sh 仅用于历史运行时镜像。请勿把 Tina 整机包交给旧 OTA 工具。
 
 ## 卸载与重装
 

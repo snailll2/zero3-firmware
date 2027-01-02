@@ -88,7 +88,7 @@ sh /tmp/uninstall.sh --reboot
 
 ## Zero3S（`devices/zero3s/`）
 
-请按 [Tina 安装说明](devices/zero3s/README.md) 校验证书和安装脚本。整机包包含运行时、插件、默认配置及 procd 服务，适合首次安装或修复尚未启用自启动服务的设备。
+请按 [Tina 安装说明](devices/zero3s/README.md) 校验证书和安装脚本。签名包包含运行时、插件、默认配置及 procd 服务，可用于首次安装和 OTA 升级。
 
 ## Z6（`devices/z6/`）
 
@@ -158,7 +158,7 @@ sh installer-android720.sh
 
 ## 版本清单
 
-Zero3S 整机清单位于 `devices/zero3s/release/version.json`，目录根清单仅供旧运行时使用。
+Zero3S 整机清单位于 `devices/zero3s/release/version.json`，安装及升级共用同一个签名包。
 
 - 根 `version.json`：`version`、`release_date`、`release_tag`、`notes`、`devices`
   （各设备目录及其 `version.json` 路径）与 `sdk` 索引地址。
@@ -173,7 +173,7 @@ Zero3S 整机清单位于 `devices/zero3s/release/version.json`，目录根清�
 | 设备 | 脚本（`devices/<platform>/`） | 运行位置 |
 | --- | --- | --- |
 | Zero3 / NX5 | `installer.sh` | 设备上（telnet/串口 shell） |
-| Zero3S | `installer-zero3s.sh` | 设备上 |
+| Zero3S | `installer.sh`、`install.sh` | 设备上 |
 | Z6 | `installer-z6.sh` | 主机（adb 连接设备） |
 | Moore 4c | `installer-moore4c.sh` | 设备上 |
 | Android 720 | `installer-android720.sh` | 主机（adb） |
@@ -185,5 +185,4 @@ GitHub Release 资产。
 
 - 升级前导出配置并保留上一版安装包；保持供电稳定。
 - NX5 卸载后进入原厂系统。回退到上一版本用 `/data/zero3-backup.实际编号/rollback.sh`，临时回原厂界面用系统设置「立即切换」。
-- Zero3S 的 `install-zero3-release.sh --rollback [--backup PATH]` 可回退运行时镜像。
 - Z6 设备侧刷写失败自动回滚原 `/res` 镜像；Moore 4c 安装不触碰原启动器。

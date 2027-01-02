@@ -24,7 +24,7 @@ jobs:
       - run: |
           set -eu
           python3 tools/index_firmware.py
-          git add version.json devices/*/version.json devices/zero3*/release/version.json devices/zero3s/SHA256SUMS
+          git add version.json devices/*/version.json devices/zero3*/release/version.json
           if git diff --cached --quiet; then exit 0; fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'

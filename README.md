@@ -26,7 +26,7 @@
 | 目录 | 设备 | 主要产物 |
 | --- | --- | --- |
 | [`devices/zero3/`](devices/zero3/) | Zero3 / NX5 1024×600（Linkdora） | `installer.sh`、`install.sh`、`uninstall.sh`、`release/`（签名升级包 + `version.json`） |
-| [`devices/zero3s/`](devices/zero3s/) | Zero3S | `installer-zero3s.sh`、`release/version.json`、`SHA256SUMS` |
+| [`devices/zero3s/`](devices/zero3s/) | Zero3S | `installer.sh`、`install.sh`、`release/version.json` |
 | [`devices/z6/`](devices/z6/) | Z6 | `installer-z6.sh`、`z6-update.sh`、`version.json`、`release/`（mtd4 镜像） |
 | [`devices/moore4c/`](devices/moore4c/) | Moore 4c | `installer-moore4c.sh`、`install-inactive.sh`、`version.json`、`release/`（固件包） |
 | [`devices/android720/`](devices/android720/) | Android 720 | `installer-android720.sh`、`version.json`、`release/`（APK） |
@@ -38,12 +38,12 @@
 | 机型 | devices/ 下的固定路径 | 机型目录内的清单 |
 | --- | --- | --- |
 | Zero3 | zero3/release/z3-zero3.signed.tar.gz | release/version.json |
-| Zero3S | zero3s/release/z3-zero3s.tar.gz | release/version.json |
+| Zero3S | zero3s/release/z3-zero3s.signed.tar.gz | release/version.json |
 | Z6 | z6/release/z3-z6-mtd4.img | version.json |
 | Moore 4C | moore4c/release/z3-moore4c.tar.gz | version.json |
 | Android720 | android720/release/z3-android720.apk | version.json |
 
-全平台发布任务自动写入固件和清单。手工更新时，Zero3 和 Zero3S 可直接覆盖含版本信息的整机包，等待 Index firmware 成功。其余机型需同时提交对应 version.json，包含版本、日期、大小和 SHA-256。Zero3S 目录根的 version.json 仅供历史运行时 OTA 使用。
+全平台发布任务自动写入固件和清单。手工更新时，Zero3 和 Zero3S 可直接覆盖含版本信息的签名包，等待 Index firmware 成功。其余机型需同时提交对应 version.json，包含版本、日期、大小和 SHA-256。
 
 GitHub Release 资产只作为下载页与回退源。插件 `.z3pkg` 不在本仓（在
 `snailll2/zero3-plugins` 的 `packages/<platform>/`，由 `catalog.json` 索引）。
