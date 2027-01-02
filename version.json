@@ -1,18 +1,18 @@
 {
-  "version": "3.0.18+20270102",
+  "version": "3.0.22+20270102",
   "release_date": "2027-01-02",
   "notes": [
-    "修复 NX5 OTA 安装阶段两处缺陷（tar 工具路径与 NX5_OTA_* 环境变量名），apply 全链真机验证"
+    "修复全新安装缺少插件发布公钥，恢复备用启动时的背光控制和看门狗服务"
   ],
   "devices": {
     "zero3": {
       "dir": "devices/zero3",
       "version": "devices/zero3/release/version.json",
       "file": "z3-zero3.signed.tar.gz",
-      "size": 15334013,
-      "sha256": "4d5bb6969f6958d48788d166d9abfa76c7e81bee9a5dfc6a4f70e833322bd4c3",
+      "size": 15333585,
+      "sha256": "df3c0447d6801be925888e2ca0b50f555d80c986077cbb94a2e6b51b4731971c",
       "offline": "z3-zero3.signed.tar.gz",
-      "offline_sha256": "4d5bb6969f6958d48788d166d9abfa76c7e81bee9a5dfc6a4f70e833322bd4c3"
+      "offline_sha256": "df3c0447d6801be925888e2ca0b50f555d80c986077cbb94a2e6b51b4731971c"
     },
     "zero3s": {
       "dir": "devices/zero3s",
