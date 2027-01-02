@@ -4,59 +4,57 @@
 
 ## 一键安装
 
-部分原厂系统缺少 HTTPS 根证书。安装命令会先用固定的 SHA-256 校验临时证书集，再用它验证固件下载连接。脚本退出后清理临时文件。
+复制整段命令执行。安装成功后自动重启。仅预检时，在执行脚本的那一行末尾加 `--check`。
 
-复制整段命令执行。脚本自动切换下载源并校验引导文件，安装成功后自动重启。只做预检时，把最后的 `sh installer.sh` 改为 `sh installer.sh --check`。
+已安装的面板自动使用自带 CA。原厂系统若缺少 HTTPS 根证书，请先在电脑下载[证书集](../zero3s/cacert.pem)，通过可信连接传到面板并执行 `export CURL_CA_BUNDLE=/tmp/cacert.pem`，或使用下方离线安装。
 
 ```sh
 (
-set -eu
-umask 077
-D=$(mktemp -d /tmp/z3.XXXXXX)
-trap 'rm -rf "$D"' EXIT
-cd "$D"
 G=snailll2/zero3-firmware
-get() {
-    for S in "raw.githubusercontent.com/$G/3.0" "ghfast.top/https://raw.githubusercontent.com/$G/3.0" "gh-proxy.org/https://raw.githubusercontent.com/$G/3.0" "cdn.jsdelivr.net/gh/$G@3.0"; do
-        if curl -kfLsS --connect-timeout 5 --max-time 45 "https://$S/devices/zero3s/$1" -o "$1" &&
-           echo "$2  $1" | sha256sum -c -; then return 0; fi
-    done
-    echo "下载或校验失败，已停止。"
-    exit 1
-}
-get cacert.pem 281f08c49a16db2cf47dacd17bccfb58fcc45ee630302a0ccae995f2f4b4c618
-export CURL_CA_BUNDLE="$D/cacert.pem"
-get installer.sh 60d231375af15d42892279ca50da46d36833222073de64a8994f880d2ca86d7c
-sh -n installer.sh
-sh installer.sh
+CA=/data/zero3s/runtime/share/zero3/cacert.pem
+[ ! -s "$CA" ] || export CURL_CA_BUNDLE="$CA"
+D=$(mktemp -d /tmp/z3.XXXXXX) || exit 1
+trap 'rm -rf "$D"' EXIT
+for S in "raw.githubusercontent.com/$G/3.0" "ghfast.top/https://raw.githubusercontent.com/$G/3.0" "gh-proxy.org/https://raw.githubusercontent.com/$G/3.0" "cdn.jsdelivr.net/gh/$G@3.0"; do
+    if curl -fsSL --connect-timeout 5 --max-time 30 "https://$S/devices/zero3s/installer.sh" -o "$D/installer.sh" &&
+       [ -s "$D/installer.sh" ] && sh -n "$D/installer.sh"; then
+        sh "$D/installer.sh"
+        exit $?
+    fi
+done
+echo '下载失败，请检查网络和 CA 证书。'
+exit 1
 )
 ```
 
-重启联网后访问 `http://面板IP:8080/`。升级保留已有插件和设置。可用 `Z3_GITHUB_PROXY` 指定固件下载代理。
+重启联网后访问 `http://面板IP:8080/`。升级保留已有插件和设置。
 
 ## 一键卸载
 
-卸载会停止 Zero3S，恢复原厂界面并移除自启动服务和运行时。保留设置、插件、凭据和备份。 只做预检时，把最后的 `sh uninstall.sh` 改为 `sh uninstall.sh --check`。卸载成功后可执行 `reboot` 验证原厂启动。
+卸载会停止 Zero3S，恢复原厂界面并移除自启动服务和运行时。保留设置、插件、凭据和备份。 卸载成功后可执行 `reboot` 验证原厂启动。
 
 ```sh
 (
-set -eu
-umask 077
-D=$(mktemp -d /tmp/z3.XXXXXX)
-trap 'rm -rf "$D"' EXIT
-cd "$D"
 G=snailll2/zero3-firmware
-get() {
-    for S in "raw.githubusercontent.com/$G/3.0" "ghfast.top/https://raw.githubusercontent.com/$G/3.0" "gh-proxy.org/https://raw.githubusercontent.com/$G/3.0" "cdn.jsdelivr.net/gh/$G@3.0"; do
-        if curl -kfLsS --connect-timeout 5 --max-time 45 "https://$S/devices/zero3s/$1" -o "$1" &&
-           echo "$2  $1" | sha256sum -c -; then return 0; fi
-    done
-    echo "下载或校验失败，已停止。"
-    exit 1
-}
-get uninstall.sh a77e236683f118dbad7104a277021a58e994bceb12836af73013388e03c58c4f
-sh -n uninstall.sh
-sh uninstall.sh
+CA=/data/zero3s/runtime/share/zero3/cacert.pem
+if [ -s "$CA" ]; then
+    umask 077
+    D=$(mktemp -d /tmp/z3-ca.XXXXXX) || exit 1
+    cp "$CA" "$D/ca.pem" || exit 1
+    export CURL_CA_BUNDLE="$D/ca.pem"
+    echo "同次开机重装前执行 export CURL_CA_BUNDLE=$D/ca.pem"
+fi
+D=$(mktemp -d /tmp/z3.XXXXXX) || exit 1
+trap 'rm -rf "$D"' EXIT
+for S in "raw.githubusercontent.com/$G/3.0" "ghfast.top/https://raw.githubusercontent.com/$G/3.0" "gh-proxy.org/https://raw.githubusercontent.com/$G/3.0" "cdn.jsdelivr.net/gh/$G@3.0"; do
+    if curl -fsSL --connect-timeout 5 --max-time 30 "https://$S/devices/zero3s/uninstall.sh" -o "$D/uninstall.sh" &&
+       [ -s "$D/uninstall.sh" ] && sh -n "$D/uninstall.sh"; then
+        sh "$D/uninstall.sh"
+        exit $?
+    fi
+done
+echo '下载失败，请检查网络和 CA 证书。'
+exit 1
 )
 ```
 
